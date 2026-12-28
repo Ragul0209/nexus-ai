@@ -1,0 +1,165 @@
+"""Document rules. Callers must check workspace ownership first."""
+
+import hashlib
+import uuid
+from collections.abc import Sequence
+from pathlib import PurePath
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.ingestion.extractors import extract
+from app.models import Document, DocumentVersion, VersionStatus, Workspace
+from app.services import file_storage
+
+
+class InvalidFileNameError(Exception):
+    pass
+
+
+class DuplicateContentError(Exception):
+    def __init__(self, file_name: str) -> None:
+        super().__init__(file_name)
+        self.file_name = file_name
+
+
+class WorkspaceDeletedError(Exception):
+    pass
+
+
+def upload_document(
+    db: Session,
+    workspace_id: uuid.UUID,
+    user_id: uuid.UUID,
+    file_name: str,
+    data: bytes,
+) -> Document:
+    """Store a new document, or a new version if the name already exists."""
+    file_name = clean_file_name(file_name)
+    sections = extract(file_name, data)  # raises ExtractionError for bad files
+    checksum = hashlib.sha256(data).hexdigest()
+
+    _lock_workspace(db, workspace_id)
+    duplicate = _find_current_content(db, workspace_id, checksum)
+    if duplicate is not None:
+        raise DuplicateContentError(duplicate)
+
+    document = db.scalar(
+        select(Document).where(
+            Document.workspace_id == workspace_id, Document.file_name == file_name
+        )
+    )
+    if document is None:
+        document = Document(
+            id=uuid.uuid4(),
+            workspace_id=workspace_id,
+            uploaded_by=user_id,
+            file_name=file_name,
+            file_type=PurePath(file_name).suffix.lower().removeprefix("."),
+        )
+        db.add(document)
+        db.flush()  # insert it now, because the version refers to it
+
+    latest = db.scalar(
+        select(func.max(DocumentVersion.version_number)).where(
+            DocumentVersion.document_id == document.id
+        )
+    )
+    pages = [section for section in sections if section.page_number is not None]
+    version_id = uuid.uuid4()
+    storage_path = file_storage.save_file(workspace_id, version_id, data)
+    try:
+        db.add(
+            DocumentVersion(
+                id=version_id,
+                document_id=document.id,
+                version_number=(latest or 0) + 1,
+                checksum=checksum,
+                file_size=len(data),
+                storage_path=storage_path,
+                status=VersionStatus.EXTRACTED,
+                text_page_count=len(pages) or None,
+                character_count=sum(len(section.text) for section in sections),
+            )
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        file_storage.delete_file(storage_path)
+        raise
+    return document
+
+
+def list_documents(db: Session, workspace_id: uuid.UUID) -> Sequence[Document]:
+    return db.scalars(
+        select(Document)
+        .where(Document.workspace_id == workspace_id)
+        .order_by(Document.created_at.desc(), Document.id)
+        # Load all versions in one extra query, not one query per document.
+        .options(selectinload(Document.versions))
+    ).all()
+
+
+def get_owned_document(
+    db: Session, owner_id: uuid.UUID, document_id: uuid.UUID
+) -> Document | None:
+    """None if it does not exist or is in someone else's workspace."""
+    return db.scalar(
+        select(Document)
+        .join(Workspace, Workspace.id == Document.workspace_id)
+        .where(Document.id == document_id, Workspace.owner_id == owner_id)
+    )
+
+
+def delete_document(db: Session, document: Document) -> None:
+    # The lock stops a new version from arriving between these steps.
+    _lock_workspace(db, document.workspace_id)
+    paths = db.scalars(
+        select(DocumentVersion.storage_path).where(
+            DocumentVersion.document_id == document.id
+        )
+    ).all()
+    db.delete(document)  # PostgreSQL deletes its versions too (CASCADE)
+    db.commit()
+    # Files go last: if the commit fails, nothing has been lost.
+    for path in paths:
+        file_storage.delete_file(path)
+
+
+def clean_file_name(file_name: str) -> str:
+    """Keep only the last part: "../../notes.txt" becomes "notes.txt"."""
+    name = file_name.replace("\\", "/").rsplit("/", maxsplit=1)[-1].strip()
+    if not name or len(name) > 255 or not name.isprintable():
+        raise InvalidFileNameError
+    return name
+
+
+def _lock_workspace(db: Session, workspace_id: uuid.UUID) -> None:
+    """Make changes to one workspace's documents take turns until commit."""
+    found = db.scalar(
+        select(Workspace.id).where(Workspace.id == workspace_id).with_for_update()
+    )
+    if found is None:
+        raise WorkspaceDeletedError
+
+
+def _find_current_content(
+    db: Session, workspace_id: uuid.UUID, checksum: str
+) -> str | None:
+    """Name of the document whose current version has exactly this content."""
+    current_version = (
+        select(func.max(DocumentVersion.version_number))
+        .where(DocumentVersion.document_id == Document.id)
+        .correlate(Document)
+        .scalar_subquery()
+    )
+    return db.scalar(
+        select(Document.file_name)
+        .join(DocumentVersion, DocumentVersion.document_id == Document.id)
+        .where(
+            Document.workspace_id == workspace_id,
+            DocumentVersion.checksum == checksum,
+            DocumentVersion.version_number == current_version,
+        )
+        .limit(1)
+    )

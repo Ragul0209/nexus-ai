@@ -2,33 +2,9 @@ import uuid
 
 import pytest
 
-from app.core.security import create_access_token
 from app.models import User, Workspace
 
 URL = "/api/v1/workspaces"
-
-
-@pytest.fixture
-def new_user(db):
-    """Create a user and return the headers that log them in."""
-
-    def create(email):
-        user = User(username="Dev", email=email, password_hash="not-a-real-hash")
-        db.add(user)
-        db.commit()
-        return {"Authorization": f"Bearer {create_access_token(user.id)}"}
-
-    return create
-
-
-@pytest.fixture
-def alice(new_user):
-    return new_user("alice@example.com")
-
-
-@pytest.fixture
-def bob(new_user):
-    return new_user("bob@example.com")
 
 
 def create(api, user, name="Docs", **extra):

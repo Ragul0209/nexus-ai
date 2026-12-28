@@ -7,10 +7,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
-from app.core.config import BACKEND_DIR
+from app.core.config import BACKEND_DIR, settings
+from app.core.security import create_access_token
 from app.db.session import engine as app_engine
 from app.db.session import get_db
 from app.main import app
+from app.models import User
 
 TEST_DATABASE = "nexus_ai_test"
 
@@ -65,3 +67,34 @@ def api(db: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def storage_dir(tmp_path, monkeypatch):
+    """Every test stores uploads in its own temporary folder."""
+    folder = tmp_path / "storage"
+    monkeypatch.setattr(settings, "STORAGE_DIR", folder)
+    return folder
+
+
+@pytest.fixture
+def new_user(db):
+    """Create a user and return the headers that log them in."""
+
+    def create(email):
+        user = User(username="Dev", email=email, password_hash="not-a-real-hash")
+        db.add(user)
+        db.commit()
+        return {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+    return create
+
+
+@pytest.fixture
+def alice(new_user):
+    return new_user("alice@example.com")
+
+
+@pytest.fixture
+def bob(new_user):
+    return new_user("bob@example.com")

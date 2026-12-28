@@ -1,0 +1,81 @@
+from collections.abc import Sequence
+
+from fastapi import APIRouter, HTTPException, UploadFile, status
+
+from app.core.config import settings
+from app.core.dependencies import (
+    CurrentUser,
+    DbSession,
+    OwnedDocument,
+    OwnedWorkspace,
+)
+from app.ingestion.extractors import ExtractionError, UnsupportedFileTypeError
+from app.models import Document
+from app.schemas.document import DocumentResponse
+from app.services import document_service
+
+router = APIRouter(prefix="/documents", tags=["Documents"])
+
+
+# OwnedWorkspace reads workspace_id from the URL: /documents?workspace_id=...
+@router.post(
+    "/upload", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED
+)
+def upload_document(
+    workspace: OwnedWorkspace,
+    current_user: CurrentUser,
+    file: UploadFile,
+    db: DbSession,
+) -> Document:
+    # Read one byte more than allowed: enough to know that it is too large.
+    data = file.file.read(settings.MAX_UPLOAD_BYTES + 1)
+    if len(data) > settings.MAX_UPLOAD_BYTES:
+        limit = settings.MAX_UPLOAD_BYTES // (1024 * 1024)
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE, f"The file is larger than {limit} MB"
+        )
+    try:
+        return document_service.upload_document(
+            db, workspace.id, current_user.id, file.filename or "", data
+        )
+    except UnsupportedFileTypeError as error:
+        raise HTTPException(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(error)
+        ) from None
+    except ExtractionError as error:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)
+        ) from None
+    except document_service.InvalidFileNameError:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "The file name is not valid"
+        ) from None
+    except document_service.DuplicateContentError as error:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"This content is already uploaded as '{error.file_name}'",
+        ) from None
+    except document_service.WorkspaceDeletedError:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "Workspace not found"
+        ) from None
+
+
+@router.get("", response_model=list[DocumentResponse])
+def list_documents(workspace: OwnedWorkspace, db: DbSession) -> Sequence[Document]:
+    return document_service.list_documents(db, workspace.id)
+
+
+@router.get("/{document_id}", response_model=DocumentResponse)
+def get_document(document: OwnedDocument) -> Document:
+    return document
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(document: OwnedDocument, db: DbSession) -> None:
+    try:
+        document_service.delete_document(db, document)
+    except document_service.WorkspaceDeletedError:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "Document not found"
+        ) from None

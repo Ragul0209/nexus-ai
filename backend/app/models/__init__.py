@@ -1,6 +1,7 @@
 """Import every model here so that Alembic can see its table."""
 
+from app.models.document import Document, DocumentVersion, VersionStatus
 from app.models.user import User
 from app.models.workspace import Workspace
 
-__all__ = ["User", "Workspace"]
+__all__ = ["Document", "DocumentVersion", "User", "VersionStatus", "Workspace"]

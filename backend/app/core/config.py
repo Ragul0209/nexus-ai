@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: SecretStr = Field(min_length=32)
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60, gt=0)
 
+    STORAGE_DIR: Path = BACKEND_DIR / "storage"
+    MAX_UPLOAD_BYTES: int = Field(default=20 * 1024 * 1024, gt=0)
+
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
         extra="ignore"

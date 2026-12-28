@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import InvalidTokenError, read_access_token
 from app.db.session import get_db
-from app.models import User, Workspace
-from app.services import workspace_service
+from app.models import Document, User, Workspace
+from app.services import document_service, workspace_service
 
 # Reads "Authorization: Bearer <token>"; answers 401 if it is missing.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -57,3 +57,18 @@ def get_owned_workspace(
 
 
 OwnedWorkspace = Annotated[Workspace, Depends(get_owned_workspace)]
+
+
+def get_owned_document(
+    document_id: uuid.UUID, current_user: CurrentUser, db: DbSession
+) -> Document:
+    """Like get_owned_workspace: 404 for both "not yours" and "missing"."""
+    document = document_service.get_owned_document(db, current_user.id, document_id)
+    if document is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
+        )
+    return document
+
+
+OwnedDocument = Annotated[Document, Depends(get_owned_document)]

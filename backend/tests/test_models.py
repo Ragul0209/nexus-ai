@@ -27,13 +27,14 @@ def table_names(engine) -> set[str]:
 
 
 def test_migration_up_down_up(test_engine):
-    assert table_names(test_engine) == {"users", "workspaces"}
+    every_table = set(Base.metadata.tables)
+    assert table_names(test_engine) == every_table
 
     migrate(test_engine, "downgrade", "base")
     assert table_names(test_engine) == set()
 
     migrate(test_engine, "upgrade", "head")
-    assert table_names(test_engine) == {"users", "workspaces"}
+    assert table_names(test_engine) == every_table
 
 
 def test_models_match_migrations(test_engine):
