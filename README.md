@@ -4,8 +4,7 @@ Enterprise Knowledge & Engineering Intelligence Platform: upload technical
 documents and source code, ask questions, and get answers with citations.
 
 **Status:** early development. The FastAPI backend, the PostgreSQL connection,
-and registration and login work. Workspace endpoints, document ingestion,
-retrieval and answer generation are not built yet.
+registration, login and private workspaces work. Document ingestion, retrieval and answer generation are not built yet.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -32,6 +31,8 @@ API documentation: http://localhost:8000/docs
 | `POST /api/v1/auth/register` | Create an account |
 | `POST /api/v1/auth/login` | Get a token (put the email in the `username` field) |
 | `GET /api/v1/auth/me` | The logged-in user (needs a token) |
+| `POST`, `GET /api/v1/workspaces` | Create a workspace, or list your own |
+| `GET`, `DELETE /api/v1/workspaces/{id}` | View or delete one of your own |
 
 ## Change the database schema
 

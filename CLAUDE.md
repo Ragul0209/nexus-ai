@@ -692,7 +692,9 @@ Phase 2 so far: the users and workspaces models, the first Alembic migration (00
 
 Phase 3A: registration, login and the current-user endpoint under /api/v1/auth, using Argon2 password hashes and 60-minute JWTs. Protected routes use the CurrentUser dependency.
 
-Not started: workspace endpoints (Phase 3B), and everything from Phase 4 onwards.
+Phase 3B: create, list, view and delete workspaces under /api/v1/workspaces. Any route for a single workspace must use the OwnedWorkspace dependency, which returns 404 unless the logged-in user owns it.
+
+Not started: everything from Phase 4 (document upload and extraction) onwards.
 
 Inspect the existing source files and verify functionality before proceeding.
 

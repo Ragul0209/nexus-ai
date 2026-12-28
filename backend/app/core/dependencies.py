@@ -1,5 +1,6 @@
 """Shared FastAPI dependencies."""
 
+import uuid
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
@@ -8,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import InvalidTokenError, read_access_token
 from app.db.session import get_db
-from app.models import User
+from app.models import User, Workspace
+from app.services import workspace_service
 
 # Reads "Authorization: Bearer <token>"; answers 401 if it is missing.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -36,3 +38,22 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_owned_workspace(
+    workspace_id: uuid.UUID, current_user: CurrentUser, db: DbSession
+) -> Workspace:
+    """The one place that decides whether a user may open a workspace."""
+    workspace = workspace_service.get_owned_workspace(
+        db, current_user.id, workspace_id
+    )
+    if workspace is None:
+        # Same answer for "not yours" and "does not exist": 403 would
+        # confirm that somebody else's workspace is there.
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Workspace not found"
+        )
+    return workspace
+
+
+OwnedWorkspace = Annotated[Workspace, Depends(get_owned_workspace)]
