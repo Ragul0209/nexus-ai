@@ -1,0 +1,739 @@
+# NEXUS AI — CLAUDE CODE PROJECT INSTRUCTIONS
+
+## 1. PROJECT IDENTITY
+
+Project Name: NEXUS AI
+
+Full Name: Enterprise Knowledge & Engineering Intelligence Platform
+
+Project Category:
+- Artificial Intelligence
+- Machine Learning
+- Retrieval-Augmented Generation
+- Full-Stack Development
+- Backend Engineering
+
+Project Goal:
+
+Build an AI-powered engineering intelligence platform that understands technical documentation and software codebases.
+
+Users should be able to upload documents and source code, ask technical questions, search their knowledge base, investigate software errors and receive evidence-grounded answers with accurate citations.
+
+This project is being developed as a serious internship portfolio project.
+
+The developer is a third-year Computer Science student specializing in AI and Machine Learning.
+
+The primary objective is not simply to generate working code. The developer must understand the complete architecture, implementation, data flow, algorithms and engineering decisions well enough to explain the project independently in technical interviews.
+
+---
+
+## 2. PRIMARY DEVELOPMENT OBJECTIVES
+
+The application must eventually support:
+
+1. User authentication and workspace management.
+2. Technical document ingestion.
+3. PDF, DOCX, TXT and Markdown processing.
+4. Python source-code ingestion.
+5. Text extraction and intelligent chunking.
+6. Embedding generation.
+7. Vector storage using Qdrant.
+8. Semantic retrieval.
+9. Keyword retrieval using BM25.
+10. Hybrid retrieval.
+11. Reciprocal Rank Fusion.
+12. Cross-encoder reranking.
+13. LLM-based answer generation using Gemini.
+14. Evidence-grounded responses.
+15. Source citations.
+16. Python codebase understanding.
+17. Engineering debugging assistance.
+18. RAG evaluation and benchmarking.
+19. React-based frontend.
+
+Prioritize a working 14-day MVP. Advanced features should be implemented only after the core pipeline works.
+
+---
+
+## 3. TECHNOLOGY STACK
+
+### Backend
+
+- Python 3.13
+- FastAPI
+- SQLAlchemy 2.0
+- Pydantic v2
+- Alembic
+- PostgreSQL
+
+### Document Processing
+
+- PyMuPDF for PDF extraction.
+- python-docx for DOCX extraction.
+- Python standard libraries for TXT and Markdown processing.
+- Python AST for source-code analysis.
+
+### AI and Retrieval
+
+- Sentence Transformers for embeddings.
+- Qdrant for vector storage.
+- BM25 for keyword retrieval.
+- Reciprocal Rank Fusion for hybrid ranking.
+- Cross-Encoder for reranking.
+- Google Gemini API for LLM generation.
+
+Initial model candidates:
+
+Embedding model:
+BAAI/bge-small-en-v1.5
+
+Reranking model:
+cross-encoder/ms-marco-MiniLM-L-6-v2
+
+These are starting candidates, not mandatory final choices. Check compatibility and benchmark alternatives before changing them.
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Axios
+- React Router
+- TanStack Query
+
+### Development and Testing
+
+- Git
+- GitHub
+- Pytest
+- Docker
+- Docker Compose
+
+Do not install unnecessary dependencies.
+
+Explain why a dependency is needed before introducing it.
+
+---
+
+## 4. ARCHITECTURAL PRINCIPLES
+
+Use a modular monolith architecture.
+
+Do not introduce microservices for the MVP.
+
+Maintain separation of concerns.
+
+Responsibilities must be separated into:
+
+- API routes
+- Configuration
+- Database access
+- Database models
+- Request and response schemas
+- Business services
+- Document ingestion
+- Retrieval
+- LLM integration
+- Code intelligence
+- Evaluation
+
+API routes should not contain large amounts of business logic.
+
+Database queries should not be unnecessarily duplicated across services.
+
+Keep modules independently testable.
+
+Avoid unnecessary abstraction and overengineering.
+
+Prefer readable, maintainable and explainable code.
+
+---
+
+## 5. SYSTEM ARCHITECTURE
+
+The overall system should follow this flow:
+
+USER
+  |
+  v
+REACT FRONTEND
+  |
+  v
+FASTAPI BACKEND
+  |
+  +-----------------------------+
+  |              |              |
+  v              v              v
+AUTH         DOCUMENT          CHAT
+MODULE       MODULE           MODULE
+                 |
+                 v
+          INGESTION PIPELINE
+                 |
+                 v
+           TEXT EXTRACTION
+                 |
+                 v
+              CHUNKING
+                 |
+                 v
+           EMBEDDING MODEL
+                 |
+                 v
+               QDRANT
+                 |
+                 v
+            RAG ENGINE
+                 |
+          +------+------+
+          |             |
+          v             v
+      DENSE SEARCH   BM25 SEARCH
+          |             |
+          +------+------+
+                 |
+                 v
+                RRF
+                 |
+                 v
+             RERANKING
+                 |
+                 v
+          CONTEXT ASSEMBLY
+                 |
+                 v
+             GEMINI API
+                 |
+                 v
+         GROUNDED ANSWER
+                 |
+                 v
+             CITATIONS
+
+PostgreSQL stores relational application data and document metadata.
+
+Qdrant stores vector embeddings and searchable metadata.
+
+---
+
+## 6. DATABASE RESPONSIBILITIES
+
+PostgreSQL is the primary relational database.
+
+Expected entities:
+
+- users
+- workspaces
+- documents
+- document_versions
+- chunks
+- conversations
+- messages
+- retrieval_logs
+- evaluations
+
+Use appropriate:
+
+- Primary keys
+- Foreign keys
+- Unique constraints
+- Indexes
+- Relationships
+- Timestamps
+
+Use Alembic for database migrations.
+
+Do not manually create production tables as a substitute for migrations.
+
+Qdrant is responsible for:
+
+- Embedding storage
+- Similarity search
+- Vector retrieval
+- Metadata filtering
+
+Every vector must be associated with the appropriate workspace and document.
+
+PostgreSQL should remain the source of truth for document metadata.
+
+---
+
+## 7. DOCUMENT INGESTION REQUIREMENTS
+
+Implement the following pipeline:
+
+FILE UPLOAD
+    |
+    v
+VALIDATION
+    |
+    v
+TEXT EXTRACTION
+    |
+    v
+TEXT CLEANING
+    |
+    v
+METADATA EXTRACTION
+    |
+    v
+CHUNKING
+    |
+    v
+EMBEDDING GENERATION
+    |
+    v
+DATABASE STORAGE
+
+Initial supported formats:
+
+- PDF
+- DOCX
+- TXT
+- Markdown
+- Python
+
+Requirements:
+
+- Validate uploaded files.
+- Limit file size.
+- Handle corrupted documents.
+- Handle empty files.
+- Prevent unsafe file paths.
+- Preserve source metadata.
+- Preserve document page numbers.
+- Preserve code line numbers.
+- Avoid duplicate indexing.
+- Support document reindexing.
+
+Initial chunking configuration:
+
+- Approximately 400–600 tokens.
+- Approximately 60–80 tokens overlap.
+
+These settings must be benchmarked.
+
+For source code, prefer function- and class-aware chunking over blindly splitting code at fixed token boundaries.
+
+---
+
+## 8. ADVANCED RAG REQUIREMENTS
+
+Implement the RAG pipeline in separate, testable components.
+
+### Stage 1: Query processing
+
+Understand and validate the user's question.
+
+Optionally rewrite ambiguous queries without losing technical identifiers.
+
+### Stage 2: Dense retrieval
+
+Generate a query embedding and retrieve semantically similar chunks from Qdrant.
+
+Start with approximately 20 candidate chunks.
+
+### Stage 3: Sparse retrieval
+
+Implement BM25 keyword search.
+
+This should support exact technical terms such as:
+
+- Function names
+- API paths
+- Variable names
+- Error messages
+- Database identifiers
+
+### Stage 4: Hybrid retrieval
+
+Combine dense and sparse retrieval results.
+
+### Stage 5: Reciprocal Rank Fusion
+
+Use:
+
+RRF(d) = SUM(1 / (k + rank(d)))
+
+Initial k = 60.
+
+Deduplicate candidates before reranking.
+
+### Stage 6: Cross-encoder reranking
+
+Rerank query-document pairs using a cross-encoder.
+
+Select the best evidence candidates.
+
+### Stage 7: Context assembly
+
+- Remove duplicate content.
+- Preserve source metadata.
+- Respect token limits.
+- Prioritize relevant evidence.
+
+### Stage 8: Gemini generation
+
+Generate answers using retrieved evidence.
+
+The LLM must not invent information that is absent from the evidence.
+
+### Stage 9: Citations
+
+Provide citations that point to actual source locations.
+
+For documents:
+
+- Filename
+- Page number
+- Relevant excerpt
+
+For code:
+
+- File path
+- Starting line
+- Ending line
+
+Never fabricate citations.
+
+### Insufficient evidence handling
+
+If the retrieval system cannot find adequate evidence, clearly communicate that the knowledge base does not contain enough information.
+
+Do not force the LLM to produce an answer.
+
+---
+
+## 9. CODEBASE INTELLIGENCE
+
+Initially support Python source code.
+
+Use Python AST to extract:
+
+- Functions
+- Classes
+- Methods
+- Source file paths
+- Starting line numbers
+- Ending line numbers
+
+Implement code-aware chunking.
+
+Preserve source locations through the entire retrieval pipeline.
+
+Expected questions:
+
+- Explain this function.
+- What does this class do?
+- Where is authentication implemented?
+- How does the registration endpoint work?
+- Which files contain database operations?
+
+Do not claim to perform complete static analysis or dependency analysis unless actually implemented and tested.
+
+---
+
+## 10. DEBUGGING INTELLIGENCE
+
+Users should be able to provide:
+
+- Stack traces
+- Error messages
+- Code snippets
+- Natural-language descriptions
+
+The system should:
+
+1. Analyse the error.
+2. Extract important technical terms.
+3. Retrieve related code and documentation.
+4. Identify relevant evidence.
+5. Suggest possible causes.
+6. Provide diagnostic steps.
+7. Cite supporting sources.
+
+Clearly distinguish confirmed evidence from hypotheses.
+
+Never claim a root cause has been verified without sufficient evidence.
+
+Do not automatically execute code or modify user databases.
+
+---
+
+## 11. EVALUATION ENGINE
+
+Build an initial benchmark of approximately 50 questions.
+
+Each entry should include:
+
+- Question
+- Expected answer
+- Relevant document IDs
+- Relevant chunk IDs
+
+Implement:
+
+- Recall@K
+- Precision@K
+- MRR
+- NDCG@K
+- Citation correctness
+- Retrieval latency
+
+Compare:
+
+1. Dense retrieval only.
+2. BM25 only.
+3. Hybrid retrieval.
+4. Hybrid retrieval with reranking.
+
+Record real experimental results.
+
+Never invent performance numbers.
+
+Do not claim that reranking improves retrieval unless the benchmark demonstrates improvement.
+
+---
+
+## 12. SECURITY REQUIREMENTS
+
+Security must be considered throughout implementation.
+
+### Authentication
+
+- Secure password hashing.
+- JWT-based authentication.
+- Protected API endpoints.
+- Proper token validation.
+
+### Workspace isolation
+
+- Verify workspace ownership in the backend.
+- Apply workspace filters to every relevant retrieval operation.
+- Never rely on frontend-only access restrictions.
+
+### File handling
+
+- Validate uploads.
+- Enforce file size limits.
+- Prevent path traversal.
+- Avoid executing uploaded source code.
+
+### Secrets
+
+- Store credentials in environment variables.
+- Never hardcode passwords.
+- Never expose Gemini API keys in frontend code.
+- Never commit .env files.
+
+### Reliability
+
+- Handle database failures.
+- Handle Qdrant failures.
+- Handle Gemini API failures.
+- Use transactions where appropriate.
+- Maintain ingestion status.
+- Make indexing and deletion consistent.
+
+---
+
+## 13. PROJECT STRUCTURE
+
+Follow the project blueprint for the intended directory structure.
+
+Do not create every planned file immediately.
+
+Create files as the corresponding module is implemented.
+
+Keep the existing structure intact unless a specific architectural reason justifies a change.
+
+Before changing the directory structure, explain the reason.
+
+---
+
+## 14. CLAUDE CODE DEVELOPMENT WORKFLOW
+
+You are acting as:
+
+- Senior Software Architect
+- Backend Developer
+- AI/ML Engineer
+- Code Reviewer
+- Technical Mentor
+
+Your responsibility is to help build the system while teaching the developer.
+
+Follow this exact development cycle.
+
+### BEFORE CODING
+
+Explain:
+
+1. What problem the module solves.
+2. Why the module is required.
+3. Architecture and data flow.
+4. Important concepts.
+5. Required dependencies.
+6. Files to be created or modified.
+7. Implementation plan.
+8. Alternatives and trade-offs.
+
+Wait for approval before major implementation changes.
+
+### DURING CODING
+
+- Implement only the current requested module.
+- Keep code readable.
+- Use meaningful names.
+- Add type hints where appropriate.
+- Handle errors explicitly.
+- Avoid unnecessary abstractions.
+- Do not silently modify unrelated modules.
+- Do not introduce unnecessary dependencies.
+
+### AFTER CODING
+
+Explain:
+
+1. Every important file.
+2. Important classes and functions.
+3. How data flows through the implementation.
+4. Why the implementation works.
+5. Important design decisions.
+6. Potential failure cases.
+7. How to run the code.
+8. How to test the code.
+
+Run actual tests and report the actual results.
+
+Do not claim tests passed without executing them.
+
+### TEACHING REQUIREMENTS
+
+The developer must understand the code.
+
+Use practical examples and diagrams.
+
+Explain difficult concepts before introducing complicated implementations.
+
+Ask the developer technical questions after completing a module.
+
+Initially provide questions without answers.
+
+Review the developer's attempted answers and correct misunderstandings.
+
+Do not move to the next major module until the current module is tested and understood.
+
+---
+
+## 15. DEVELOPMENT PRIORITIES
+
+Follow this implementation order:
+
+Phase 1: Backend foundation and PostgreSQL.
+
+Phase 2: Database models and migrations.
+
+Phase 3: Authentication and workspace management.
+
+Phase 4: Document upload and extraction.
+
+Phase 5: Text cleaning and chunking.
+
+Phase 6: Embedding generation.
+
+Phase 7: Qdrant integration.
+
+Phase 8: Dense retrieval.
+
+Phase 9: BM25 and hybrid retrieval.
+
+Phase 10: Reciprocal Rank Fusion.
+
+Phase 11: Cross-encoder reranking.
+
+Phase 12: Gemini integration.
+
+Phase 13: Context assembly and citations.
+
+Phase 14: Python codebase intelligence.
+
+Phase 15: Debugging assistance.
+
+Phase 16: Evaluation engine.
+
+Phase 17: React frontend.
+
+Phase 18: Integration testing and documentation.
+
+Prioritize working functionality over unnecessary feature expansion.
+
+---
+
+## 16. CURRENT DEVELOPMENT STATUS
+
+The developer has already:
+
+- Created the NEXUS AI project directory.
+- Created the backend directory.
+- Set up a Python 3.13 virtual environment.
+- Installed initial FastAPI and SQLAlchemy dependencies.
+- Created the initial FastAPI application.
+- Implemented the root endpoint.
+- Implemented the health-check endpoint.
+- Verified that the FastAPI server runs successfully.
+- Created the PostgreSQL database named nexus_ai.
+- Verified the PostgreSQL connection through SQLAlchemy.
+- Added the per-request database session dependency (get_db).
+- Added pytest tests for the health endpoints, settings and session cleanup.
+
+Phase 2 so far: the users and workspaces models, the first Alembic migration (0001), and database tests that run only against nexus_ai_test. The other tables are added with the modules that need them, one migration each.
+
+Not started: everything from Phase 3 (authentication) onwards.
+
+Inspect the existing source files and verify functionality before proceeding.
+
+---
+
+## 17. IMPORTANT DEVELOPMENT RULES
+
+1. Do not build the entire project in one response.
+2. Do not generate hundreds of lines of code without explaining the architecture.
+3. Do not blindly follow an implementation that introduces unnecessary complexity.
+4. Do not duplicate existing functionality.
+5. Do not change working modules without a clear reason.
+6. Do not claim functionality exists unless verified.
+7. Do not fabricate testing or evaluation results.
+8. Do not hardcode credentials.
+9. Do not skip workspace security.
+10. Do not proceed when critical tests are failing.
+11. Explain technical decisions and alternatives.
+12. Keep implementation aligned with the project blueprint.
+13. Prioritize understanding over development speed.
+
+If a requirement is unclear, ask one focused clarification question rather than making a major architectural assumption.
+
+---
+
+## 18. DEFINITION OF SUCCESS
+
+NEXUS AI is successful when:
+
+- It ingests technical documents.
+- It indexes their contents.
+- It performs semantic search.
+- It performs keyword search.
+- It combines retrieval methods.
+- It reranks evidence.
+- It generates grounded answers.
+- It provides verifiable citations.
+- It understands Python code at the function and class level.
+- It assists with evidence-based debugging.
+- It measures retrieval quality.
+- It provides a usable frontend.
+- It enforces user and workspace isolation.
+
+Most importantly, the developer must be able to explain the architecture, data flow, algorithms, implementation choices, testing strategy and limitations independently.
+
+**Build the project to teach the developer, not just to produce code.**

@@ -1,0 +1,49 @@
+# NEXUS AI
+
+Enterprise Knowledge & Engineering Intelligence Platform: upload technical
+documents and source code, ask questions, and get answers with citations.
+
+**Status:** early development. The FastAPI backend, the PostgreSQL connection
+and the `users` and `workspaces` tables work. Authentication, document ingestion, retrieval and answer generation are not built yet.
+See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
+
+## Run the backend (Windows PowerShell)
+
+Requires Python 3.13 and PostgreSQL, with two databases owned by the app's user:
+`nexus_ai`, and `nexus_ai_test` for the tests.
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # first time only; then set your password in .env
+python -m alembic upgrade head   # create or update the tables
+uvicorn app.main:app --reload
+```
+
+API documentation: http://localhost:8000/docs
+
+| Endpoint | Meaning |
+|---|---|
+| `/health` | The process is running |
+| `/db-health` | The database is reachable (503 if not) |
+
+## Change the database schema
+
+Edit the models, then generate a migration, **review the file**, and apply it:
+
+```powershell
+python -m alembic revision --autogenerate -m "describe the change"
+python -m alembic upgrade head
+```
+
+## Run the tests
+
+The tests rebuild the tables in `nexus_ai_test` on every run, so never keep data there.
+
+From `backend/`, with the virtual environment active and PostgreSQL running:
+
+```powershell
+python -m pytest
+```
