@@ -1,10 +1,13 @@
 import logging
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.v1 import auth
 from app.core.config import settings
 from app.db.session import engine
 
@@ -15,6 +18,21 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Enterprise Knowledge and Engineering Intelligence Platform"
 )
+
+app.include_router(auth.router, prefix="/api/v1")
+
+
+@app.exception_handler(RequestValidationError)
+def validation_error(request: Request, error: RequestValidationError):
+    # FastAPI normally repeats the rejected input, which could be a password.
+    errors = [
+        {key: value for key, value in item.items() if key != "input"}
+        for item in error.errors()
+    ]
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        content={"detail": jsonable_encoder(errors)}
+    )
 
 
 @app.get("/")

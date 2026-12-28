@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import BACKEND_DIR
 from app.db.session import engine as app_engine
+from app.db.session import get_db
 from app.main import app
 
 TEST_DATABASE = "nexus_ai_test"
@@ -55,3 +56,12 @@ def db(test_engine: Engine) -> Generator[Session, None, None]:
         ) as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture
+def api(db: Session) -> Generator[TestClient, None, None]:
+    """A client whose requests use the test database instead of the real one."""
+    app.dependency_overrides[get_db] = lambda: db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()

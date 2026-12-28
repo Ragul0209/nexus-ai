@@ -690,7 +690,9 @@ The developer has already:
 
 Phase 2 so far: the users and workspaces models, the first Alembic migration (0001), and database tests that run only against nexus_ai_test. The other tables are added with the modules that need them, one migration each.
 
-Not started: everything from Phase 3 (authentication) onwards.
+Phase 3A: registration, login and the current-user endpoint under /api/v1/auth, using Argon2 password hashes and 60-minute JWTs. Protected routes use the CurrentUser dependency.
+
+Not started: workspace endpoints (Phase 3B), and everything from Phase 4 onwards.
 
 Inspect the existing source files and verify functionality before proceeding.
 

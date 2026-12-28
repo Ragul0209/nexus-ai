@@ -3,8 +3,9 @@
 Enterprise Knowledge & Engineering Intelligence Platform: upload technical
 documents and source code, ask questions, and get answers with citations.
 
-**Status:** early development. The FastAPI backend, the PostgreSQL connection
-and the `users` and `workspaces` tables work. Authentication, document ingestion, retrieval and answer generation are not built yet.
+**Status:** early development. The FastAPI backend, the PostgreSQL connection,
+and registration and login work. Workspace endpoints, document ingestion,
+retrieval and answer generation are not built yet.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -17,7 +18,7 @@ cd backend
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env   # first time only; then set your password in .env
+Copy-Item .env.example .env   # first time only; then set your password and JWT key in .env
 python -m alembic upgrade head   # create or update the tables
 uvicorn app.main:app --reload
 ```
@@ -28,6 +29,9 @@ API documentation: http://localhost:8000/docs
 |---|---|
 | `/health` | The process is running |
 | `/db-health` | The database is reachable (503 if not) |
+| `POST /api/v1/auth/register` | Create an account |
+| `POST /api/v1/auth/login` | Get a token (put the email in the `username` field) |
+| `GET /api/v1/auth/me` | The logged-in user (needs a token) |
 
 ## Change the database schema
 
