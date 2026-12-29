@@ -6,7 +6,7 @@ documents and source code, ask questions, and get answers with citations.
 **Status:** early development. The FastAPI backend, the PostgreSQL connection,
 registration, login, private workspaces, document upload, text extraction,
 chunking, background indexing in Qdrant and search by meaning,
-by keywords or both work. Reranking and answer generation are not built yet.
+by keywords or both, and reranking work. Answer generation is not built yet.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -36,8 +36,9 @@ python -m alembic upgrade head   # create or update the tables
 uvicorn app.main:app --reload
 ```
 
-The first use downloads the embedding model (about 130 MB) from Hugging Face.
-After that it works offline.
+The first use downloads the embedding model (about 130 MB) and, for the
+`reranked` search method, a reranking model (about 90 MB) from Hugging Face.
+After that they work offline.
 
 API documentation: http://localhost:8000/docs
 
@@ -55,7 +56,7 @@ API documentation: http://localhost:8000/docs
 | `GET`, `DELETE /api/v1/documents/{id}` | View or delete a document |
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
-| `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning) or `keyword` |
+| `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
 
 An upload is answered immediately and indexed in the background. The status of
 its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or

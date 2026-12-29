@@ -18,6 +18,8 @@ class RetrievedChunk:
     # Positions in the two lists that hybrid search merged; None if not in one.
     dense_rank: int | None = None
     keyword_rank: int | None = None
+    # Position before reranking; None if there was no reranking.
+    hybrid_rank: int | None = None
 
 
 def load_results(

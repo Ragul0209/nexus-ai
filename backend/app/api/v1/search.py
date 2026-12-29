@@ -6,6 +6,7 @@ from app.core.dependencies import CurrentUser, DbSession, get_owned_workspace
 from app.retrieval.dense import search_dense
 from app.retrieval.hybrid import search_hybrid
 from app.retrieval.keyword import search_keyword
+from app.retrieval.reranker import search_reranked
 from app.retrieval.vector_store import VectorStoreError
 from app.schemas.search import (
     SearchMethod,
@@ -22,6 +23,7 @@ SEARCH_METHODS = {
     SearchMethod.DENSE: search_dense,
     SearchMethod.KEYWORD: search_keyword,
     SearchMethod.HYBRID: search_hybrid,
+    SearchMethod.RERANKED: search_reranked,
 }
 
 
@@ -30,7 +32,10 @@ SEARCH_METHODS = {
 def search(
     data: SearchRequest, current_user: CurrentUser, db: DbSession
 ) -> SearchResponse:
-    """Find passages by meaning ("dense"), by words ("keyword") or both ("hybrid")."""
+    """Find passages by meaning ("dense"), by words ("keyword") or both ("hybrid").
+
+    "reranked" reorders the hybrid results with a second model. It is slower.
+    """
     # The ID is in the body, so the OwnedWorkspace check is called directly.
     workspace = get_owned_workspace(data.workspace_id, current_user, db)
     search_method = SEARCH_METHODS[data.method]
@@ -48,6 +53,7 @@ def search(
                 score=item.score,
                 dense_rank=item.dense_rank,
                 keyword_rank=item.keyword_rank,
+                hybrid_rank=item.hybrid_rank,
                 file_name=item.file_name,
                 page_number=item.chunk.page_number,
                 start_line=item.chunk.start_line,

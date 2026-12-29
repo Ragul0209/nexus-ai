@@ -9,6 +9,7 @@ class SearchMethod(StrEnum):
     DENSE = "dense"  # by meaning
     KEYWORD = "keyword"  # by words (BM25)
     HYBRID = "hybrid"  # both, merged with RRF
+    RERANKED = "reranked"  # hybrid, then reordered by a slower second model
 
 
 class SearchRequest(BaseModel):
@@ -22,8 +23,9 @@ class SearchRequest(BaseModel):
 
 class SearchResult(BaseModel):
     score: float  # never compare scores of different methods
-    dense_rank: int | None  # hybrid only: position in the search by meaning
-    keyword_rank: int | None  # hybrid only: position in the keyword search
+    dense_rank: int | None  # position in the search by meaning
+    keyword_rank: int | None  # position in the keyword search
+    hybrid_rank: int | None  # position before reranking
     file_name: str
     page_number: int | None  # PDF only
     start_line: int | None  # TXT, Markdown and Python only

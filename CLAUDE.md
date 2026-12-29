@@ -714,7 +714,9 @@ Phase 9: keyword search with our own BM25 (app/retrieval/bm25.py). app/retrieval
 
 Phase 10: hybrid search (app/retrieval/hybrid.py), now the default method of /search. It merges the top 20 of each method with Reciprocal Rank Fusion, k = 60 (app/retrieval/fusion.py), and reports each result's position in both lists. If Qdrant is off, only the keyword method works.
 
-Not started: Phase 11 (cross-encoder reranking) and everything after it.
+Phase 11: app/retrieval/reranker.py reorders the top 20 hybrid results with cross-encoder/ms-marco-MiniLM-L-6-v2, as the search method "reranked". On five blueprint questions it was better on 2, equal on 2 and worse on 1, and it adds about 1.4 seconds on the laptop CPU. So hybrid stays the default until the Phase 16 benchmark decides.
+
+Not started: Phase 12 (Gemini integration) and everything after it.
 
 Inspect the existing source files and verify functionality before proceeding.
 
