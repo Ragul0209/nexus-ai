@@ -13,7 +13,7 @@ from app.db.base import Base
 class VersionStatus(StrEnum):
     """How far a file has got. Later phases add their own steps."""
 
-    EXTRACTED = "extracted"
+    CHUNKED = "chunked"
 
 
 class Document(Base):

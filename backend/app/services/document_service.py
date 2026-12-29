@@ -5,11 +5,19 @@ import uuid
 from collections.abc import Sequence
 from pathlib import PurePath
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.ingestion.extractors import extract
-from app.models import Document, DocumentVersion, VersionStatus, Workspace
+from app.ingestion.chunker import TextChunk
+from app.ingestion.pipeline import process_file
+from app.models import (
+    Chunk,
+    ChunkType,
+    Document,
+    DocumentVersion,
+    VersionStatus,
+    Workspace,
+)
 from app.services import file_storage
 
 
@@ -36,7 +44,8 @@ def upload_document(
 ) -> Document:
     """Store a new document, or a new version if the name already exists."""
     file_name = clean_file_name(file_name)
-    sections = extract(file_name, data)  # raises ExtractionError for bad files
+    # The slow part comes first, so the lock below is held only briefly.
+    processed = process_file(file_name, data)  # raises ExtractionError
     checksum = hashlib.sha256(data).hexdigest()
 
     _lock_workspace(db, workspace_id)
@@ -65,7 +74,6 @@ def upload_document(
             DocumentVersion.document_id == document.id
         )
     )
-    pages = [section for section in sections if section.page_number is not None]
     version_id = uuid.uuid4()
     storage_path = file_storage.save_file(workspace_id, version_id, data)
     try:
@@ -77,11 +85,13 @@ def upload_document(
                 checksum=checksum,
                 file_size=len(data),
                 storage_path=storage_path,
-                status=VersionStatus.EXTRACTED,
-                text_page_count=len(pages) or None,
-                character_count=sum(len(section.text) for section in sections),
+                status=VersionStatus.CHUNKED,
+                text_page_count=processed.text_page_count,
+                character_count=processed.character_count,
             )
         )
+        db.flush()  # insert it now, because the chunks refer to it
+        _replace_chunks(db, document, version_id, processed.chunks)
         db.commit()
     except Exception:
         db.rollback()
@@ -97,6 +107,18 @@ def list_documents(db: Session, workspace_id: uuid.UUID) -> Sequence[Document]:
         .order_by(Document.created_at.desc(), Document.id)
         # Load all versions in one extra query, not one query per document.
         .options(selectinload(Document.versions))
+    ).all()
+
+
+def list_chunks(
+    db: Session, document_id: uuid.UUID, limit: int, offset: int
+) -> Sequence[Chunk]:
+    return db.scalars(
+        select(Chunk)
+        .where(Chunk.document_id == document_id)
+        .order_by(Chunk.chunk_index)
+        .limit(limit)
+        .offset(offset)
     ).all()
 
 
@@ -119,7 +141,7 @@ def delete_document(db: Session, document: Document) -> None:
             DocumentVersion.document_id == document.id
         )
     ).all()
-    db.delete(document)  # PostgreSQL deletes its versions too (CASCADE)
+    db.delete(document)  # PostgreSQL deletes its versions and chunks (CASCADE)
     db.commit()
     # Files go last: if the commit fails, nothing has been lost.
     for path in paths:
@@ -141,6 +163,34 @@ def _lock_workspace(db: Session, workspace_id: uuid.UUID) -> None:
     )
     if found is None:
         raise WorkspaceDeletedError
+
+
+def _replace_chunks(
+    db: Session,
+    document: Document,
+    version_id: uuid.UUID,
+    chunks: Sequence[TextChunk],
+) -> None:
+    """Keep chunks for the current version only, so search never finds old text."""
+    db.execute(delete(Chunk).where(Chunk.document_id == document.id))
+    chunk_type = ChunkType.CODE if document.file_type == "py" else ChunkType.TEXT
+    db.execute(
+        insert(Chunk),
+        [
+            {
+                "document_id": document.id,
+                "version_id": version_id,
+                "chunk_index": index,
+                "chunk_type": chunk_type,
+                "content": chunk.text,
+                "token_count": chunk.token_count,
+                "page_number": chunk.page_number,
+                "start_line": chunk.start_line,
+                "end_line": chunk.end_line,
+            }
+            for index, chunk in enumerate(chunks)
+        ],
+    )
 
 
 def _find_current_content(

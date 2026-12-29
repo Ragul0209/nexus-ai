@@ -1,6 +1,7 @@
 from collections.abc import Sequence
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, UploadFile, status
+from fastapi import APIRouter, HTTPException, Query, UploadFile, status
 
 from app.core.config import settings
 from app.core.dependencies import (
@@ -10,7 +11,8 @@ from app.core.dependencies import (
     OwnedWorkspace,
 )
 from app.ingestion.extractors import ExtractionError, UnsupportedFileTypeError
-from app.models import Document
+from app.models import Chunk, Document
+from app.schemas.chunk import ChunkResponse
 from app.schemas.document import DocumentResponse
 from app.services import document_service
 
@@ -69,6 +71,17 @@ def list_documents(workspace: OwnedWorkspace, db: DbSession) -> Sequence[Documen
 @router.get("/{document_id}", response_model=DocumentResponse)
 def get_document(document: OwnedDocument) -> Document:
     return document
+
+
+@router.get("/{document_id}/chunks", response_model=list[ChunkResponse])
+def list_chunks(
+    document: OwnedDocument,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> Sequence[Chunk]:
+    """The current version's chunks, in document order."""
+    return document_service.list_chunks(db, document.id, limit, offset)
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -4,7 +4,7 @@ import pymupdf
 import pytest
 
 from app.core.config import settings
-from app.models import Document, DocumentVersion, User, Workspace
+from app.models import Chunk, Document, DocumentVersion, User, Workspace
 from app.services import document_service
 
 URL = "/api/v1/documents"
@@ -29,6 +29,14 @@ def list_documents(api, user, workspace_id):
     return api.get(URL, params={"workspace_id": workspace_id}, headers=user)
 
 
+def list_chunks(api, user, document, **params):
+    return api.get(f"{URL}/{document['id']}/chunks", params=params, headers=user)
+
+
+def make_text(word, lines=200):
+    return "".join(f"{word} line {n} is here.\n" for n in range(1, lines + 1)).encode()
+
+
 def stored_files(storage_dir):
     return [path for path in storage_dir.rglob("*") if path.is_file()]
 
@@ -41,7 +49,7 @@ def test_upload_list_view_and_delete(api, alice, workspace_id, storage_dir):
     assert document["file_type"] == "txt"
     [version] = document["versions"]
     assert version["version_number"] == 1
-    assert version["status"] == "extracted"
+    assert version["status"] == "chunked"
     assert version["file_size"] == version["character_count"] == 5
     assert "storage_path" not in version
 
@@ -169,6 +177,7 @@ def test_other_users_cannot_reach_documents(
     assert upload(api, bob, workspace_id, data=b"from bob").status_code == 404
     assert list_documents(api, bob, workspace_id).status_code == 404
     assert api.get(one, headers=bob).status_code == 404
+    assert list_chunks(api, bob, document).status_code == 404
     assert api.delete(one, headers=bob).status_code == 404
 
     assert api.get(one, headers=alice).json() == document
@@ -188,12 +197,100 @@ def test_deleting_a_workspace_deletes_only_its_documents(
     assert api.delete(url, headers=alice).status_code == 204
 
     assert db.query(Document).count() == db.query(DocumentVersion).count() == 1
+    assert [chunk.content for chunk in db.query(Chunk)] == ["keep me"]
     assert [f.read_bytes() for f in stored_files(storage_dir)] == [b"keep me"]
 
 
 def test_every_endpoint_needs_a_token(api):
     one = f"{URL}/{uuid.uuid4()}"
     for method, path in [
-        ("POST", f"{URL}/upload"), ("GET", URL), ("GET", one), ("DELETE", one)
+        ("POST", f"{URL}/upload"), ("GET", URL), ("GET", one), ("DELETE", one),
+        ("GET", f"{one}/chunks"),
     ]:
         assert api.request(method, path).status_code == 401
+
+
+@pytest.mark.parametrize(("name", "kind"), [("a.md", "text"), ("a.py", "code")])
+def test_chunks_point_to_the_right_lines(api, alice, workspace_id, name, kind):
+    data = make_text("some")
+    document = upload(api, alice, workspace_id, name, data).json()
+    chunks = list_chunks(api, alice, document).json()
+
+    assert len(chunks) > 1
+    assert [chunk["chunk_index"] for chunk in chunks] == list(range(len(chunks)))
+    lines = data.decode().split("\n")
+    for chunk in chunks:
+        assert chunk["chunk_type"] == kind
+        assert chunk["page_number"] is None
+        quoted = lines[chunk["start_line"] - 1 : chunk["end_line"]]
+        assert chunk["content"] == "\n".join(quoted)
+
+
+def test_pdf_chunks_have_pages_and_clean_text(api, alice, workspace_id):
+    with pymupdf.open() as pdf:
+        for text in ("First    page", "", "Third page"):
+            pdf.new_page().insert_text((72, 72), text)
+        data = pdf.tobytes()
+    document = upload(api, alice, workspace_id, "a.pdf", data).json()
+
+    chunks = list_chunks(api, alice, document).json()
+    assert [(chunk["page_number"], chunk["content"]) for chunk in chunks] == [
+        (1, "First page"),
+        (3, "Third page"),
+    ]
+    assert all(chunk["start_line"] is None for chunk in chunks)
+
+
+def test_new_version_replaces_the_old_chunks(api, db, alice, workspace_id):
+    upload(api, alice, workspace_id, data=make_text("old"))
+    document = upload(api, alice, workspace_id, data=b"new text").json()
+
+    assert [c["content"] for c in list_chunks(api, alice, document).json()] == [
+        "new text"
+    ]
+    assert db.query(Chunk).count() == 1
+
+
+def test_failed_new_version_keeps_the_old_chunks(
+    api, db, alice, workspace_id, storage_dir, monkeypatch
+):
+    document = upload(api, alice, workspace_id, data=b"old text").json()
+    user_id = db.query(User).one().id
+
+    def broken_commit():
+        raise RuntimeError("database failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(db, "commit", broken_commit)
+        with pytest.raises(RuntimeError):
+            document_service.upload_document(
+                db, uuid.UUID(workspace_id), user_id, "notes.txt", b"new text"
+            )
+
+    assert [c["content"] for c in list_chunks(api, alice, document).json()] == [
+        "old text"
+    ]
+    assert [f.read_bytes() for f in stored_files(storage_dir)] == [b"old text"]
+
+
+def test_chunks_are_returned_in_pages(api, alice, workspace_id):
+    data = make_text("some", 400)
+    document = upload(api, alice, workspace_id, data=data).json()
+    everything = list_chunks(api, alice, document).json()
+
+    assert list_chunks(api, alice, document, limit=2).json() == everything[:2]
+    page_two = list_chunks(api, alice, document, limit=2, offset=2).json()
+    assert page_two == everything[2:4] != []
+    assert list_chunks(api, alice, document, limit=201).status_code == 422
+
+
+def test_deleting_a_document_deletes_its_chunks(api, db, alice, workspace_id):
+    document = upload(api, alice, workspace_id).json()
+    assert db.query(Chunk).count() == 1
+    api.delete(f"{URL}/{document['id']}", headers=alice)
+    assert db.query(Chunk).count() == 0
+
+
+def test_file_with_only_invisible_characters_is_rejected(api, alice, workspace_id):
+    data = "\u200b\u200b".encode()
+    assert upload(api, alice, workspace_id, data=data).status_code == 422

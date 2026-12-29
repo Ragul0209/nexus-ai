@@ -20,7 +20,7 @@ BLANK_LINE = re.compile(r"\n\s*\n")
 
 
 @dataclass(frozen=True)
-class Chunk:
+class TextChunk:
     text: str  # an exact copy of part of the section, so it can be quoted
     token_count: int
     page_number: int | None
@@ -28,7 +28,7 @@ class Chunk:
     end_line: int | None
 
 
-def chunk_sections(sections: list[Section], *, keep_lines: bool) -> list[Chunk]:
+def chunk_sections(sections: list[Section], *, keep_lines: bool) -> list[TextChunk]:
     """Split every section separately, so a chunk never crosses two pages.
 
     keep_lines: record line numbers. Only for files that really have lines
@@ -39,7 +39,7 @@ def chunk_sections(sections: list[Section], *, keep_lines: bool) -> list[Chunk]:
     ]
 
 
-def _chunk_section(section: Section, keep_lines: bool) -> Iterator[Chunk]:
+def _chunk_section(section: Section, keep_lines: bool) -> Iterator[TextChunk]:
     text = section.text
     starts, ends = find_tokens(text)
     line_breaks = [match.start() for match in re.finditer("\n", text)]
@@ -51,7 +51,7 @@ def _chunk_section(section: Section, keep_lines: bool) -> Iterator[Chunk]:
         line_start = line_breaks[line - 1] + 1 if line > 0 else 0
         if first == 0 or ends[first - 1] <= line_start:
             start = line_start  # nothing but spaces comes before it
-        yield Chunk(
+        yield TextChunk(
             text=text[start:end],
             token_count=stop - first,
             page_number=section.page_number,
