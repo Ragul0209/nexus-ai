@@ -710,7 +710,9 @@ Phase 7B: app/services/indexing_service.py runs one background thread that index
 
 Phase 8: POST /api/v1/search finds the chunks closest in meaning to a question (app/retrieval/dense.py). Qdrant ranks them; PostgreSQL supplies the text and checks the workspace again. There is no minimum score yet, and searches are not logged yet.
 
-Not started: Phase 9 (BM25 and hybrid retrieval) and everything after it.
+Phase 9: keyword search with our own BM25 (app/retrieval/bm25.py). app/retrieval/keyword.py keeps the word index of the 8 most recently searched workspaces in memory and rebuilds one when its document versions change. /search takes "method": "dense" or "keyword". Every method must finish with load_results (app/retrieval/results.py), which checks the workspace.
+
+Not started: Phase 10 (combining both lists with RRF) and everything after it.
 
 Inspect the existing source files and verify functionality before proceeding.
 

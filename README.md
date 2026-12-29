@@ -5,8 +5,8 @@ documents and source code, ask questions, and get answers with citations.
 
 **Status:** early development. The FastAPI backend, the PostgreSQL connection,
 registration, login, private workspaces, document upload, text extraction,
-chunking, background indexing in Qdrant and search by meaning work. Keyword
-search, reranking and answer generation are not built yet.
+chunking, background indexing in Qdrant and search by meaning or by
+keywords work. Combined search, reranking and answer generation are not built yet.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -55,7 +55,7 @@ API documentation: http://localhost:8000/docs
 | `GET`, `DELETE /api/v1/documents/{id}` | View or delete a document |
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
-| `POST /api/v1/search` | Find the passages closest in meaning to a question |
+| `POST /api/v1/search` | Find passages by meaning (`"method": "dense"`) or by keywords (`"keyword"`) |
 
 An upload is answered immediately and indexed in the background. The status of
 its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or

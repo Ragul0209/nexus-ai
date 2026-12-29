@@ -4,8 +4,14 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.core.dependencies import CurrentUser, DbSession, get_owned_workspace
 from app.retrieval.dense import search_dense
+from app.retrieval.keyword import search_keyword
 from app.retrieval.vector_store import VectorStoreError
-from app.schemas.search import SearchRequest, SearchResponse, SearchResult
+from app.schemas.search import (
+    SearchMethod,
+    SearchRequest,
+    SearchResponse,
+    SearchResult,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -17,11 +23,14 @@ router = APIRouter(prefix="/search", tags=["Search"])
 def search(
     data: SearchRequest, current_user: CurrentUser, db: DbSession
 ) -> SearchResponse:
-    """Find the passages closest in meaning to a question."""
+    """Find passages by meaning ("dense") or by shared words ("keyword")."""
     # The ID is in the body, so the OwnedWorkspace check is called directly.
     workspace = get_owned_workspace(data.workspace_id, current_user, db)
+    search_method = (
+        search_keyword if data.method == SearchMethod.KEYWORD else search_dense
+    )
     try:
-        found = search_dense(db, workspace.id, data.question, data.limit)
+        found = search_method(db, workspace.id, data.question, data.limit)
     except VectorStoreError:
         logger.exception("Search failed")
         raise HTTPException(
