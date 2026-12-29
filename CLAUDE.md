@@ -708,7 +708,9 @@ Phase 7A: Qdrant runs in Docker (docker-compose.yml). app/retrieval/vector_store
 
 Phase 7B: app/services/indexing_service.py runs one background thread that indexes uploads. The status of document_versions is its to-do list, and the vector_deletions table (migration 0004) lists vectors to delete. POST /api/v1/documents/{id}/reindex tries again. Vectors can outlive their chunks for a moment, so search must look up its results in PostgreSQL. Run only one server process.
 
-Not started: Phase 8 (dense retrieval) and everything after it.
+Phase 8: POST /api/v1/search finds the chunks closest in meaning to a question (app/retrieval/dense.py). Qdrant ranks them; PostgreSQL supplies the text and checks the workspace again. There is no minimum score yet, and searches are not logged yet.
+
+Not started: Phase 9 (BM25 and hybrid retrieval) and everything after it.
 
 Inspect the existing source files and verify functionality before proceeding.
 
