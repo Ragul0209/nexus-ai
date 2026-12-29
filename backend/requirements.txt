@@ -12,8 +12,10 @@ email-validator==2.4.0
 # PyMuPDF 2.x installs many extra packages we do not need
 pymupdf==1.28.2
 python-docx==1.2.0
-# sentence-transformers (Phase 6) does not support tokenizers 1.x yet
+sentence-transformers==6.3.0
+# transformers does not support tokenizers 1.x yet
 tokenizers==0.23.3
+numpy==2.6.0
 
 # Tests
 pytest==9.2.0

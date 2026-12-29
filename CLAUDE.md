@@ -702,7 +702,9 @@ Phase 5A: app/ingestion has the cleaner (PDF and DOCX only), the tokenizer and t
 
 Phase 5B: every upload is extracted, cleaned and chunked (app/ingestion/pipeline.py) and saved in the chunks table (migration 0003). Only the current version of a document has chunks. GET /api/v1/documents/{id}/chunks lists them.
 
-Not started: everything from Phase 6 (embedding generation) onwards.
+Phase 6: app/retrieval/embeddings.py turns text into 384-number vectors with bge-small-en-v1.5 on the CPU. Use embed_documents for chunks and embed_query for questions. Uploads do not use it yet.
+
+Not started: everything from Phase 7 (Qdrant integration) onwards.
 
 Inspect the existing source files and verify functionality before proceeding.
 

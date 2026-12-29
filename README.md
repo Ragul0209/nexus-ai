@@ -23,6 +23,9 @@ python -m alembic upgrade head   # create or update the tables
 uvicorn app.main:app --reload
 ```
 
+The first use downloads the embedding model (about 130 MB) from Hugging Face.
+After that it works offline.
+
 API documentation: http://localhost:8000/docs
 
 | Endpoint | Meaning |

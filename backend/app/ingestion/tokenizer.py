@@ -5,6 +5,8 @@ from functools import lru_cache
 
 from tokenizers import Tokenizer
 
+# The embedding model. app/retrieval/embeddings.py uses the same name and
+# revision, so chunks are measured with the tokenizer that will read them.
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 # A fixed revision: a change to the model online cannot change our chunks.
 MODEL_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
