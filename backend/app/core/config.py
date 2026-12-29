@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     QDRANT_COLLECTION: str = "nexus_knowledge"
     INDEX_IN_BACKGROUND: bool = True  # the tests turn this off
 
+    # Optional: without a key, everything except AI answers works.
+    GEMINI_API_KEY: SecretStr | None = None
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
         extra="ignore"

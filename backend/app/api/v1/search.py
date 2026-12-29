@@ -48,20 +48,5 @@ def search(
             "Search is unavailable right now. Try again later, or use keyword search",
         ) from None
     return SearchResponse(
-        results=[
-            SearchResult(
-                score=item.score,
-                dense_rank=item.dense_rank,
-                keyword_rank=item.keyword_rank,
-                hybrid_rank=item.hybrid_rank,
-                file_name=item.file_name,
-                page_number=item.chunk.page_number,
-                start_line=item.chunk.start_line,
-                end_line=item.chunk.end_line,
-                content=item.chunk.content,
-                chunk_id=item.chunk.id,
-                document_id=item.chunk.document_id,
-            )
-            for item in found
-        ]
+        results=[SearchResult.from_retrieved(item) for item in found]
     )

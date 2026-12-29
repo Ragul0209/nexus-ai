@@ -86,6 +86,12 @@ def test_collection(monkeypatch):
     monkeypatch.setattr(settings, "QDRANT_COLLECTION", TEST_COLLECTION)
 
 
+@pytest.fixture(autouse=True)
+def no_gemini_key(monkeypatch):
+    """No test can send anything to Google."""
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+
+
 @pytest.fixture(scope="session")
 def qdrant() -> None:
     """Start each test run without the vectors of the previous one."""
