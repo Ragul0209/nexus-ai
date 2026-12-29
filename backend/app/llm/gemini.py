@@ -6,9 +6,10 @@ import logging
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from app.core.config import settings
+from app.llm.generator import GeneratedAnswer, LanguageModelError
 
 if TYPE_CHECKING:
     from google.genai import Client
@@ -20,21 +21,10 @@ ATTEMPTS = 2  # try once more after a short problem
 MAX_OUTPUT_TOKENS = 8192  # includes the model's hidden thinking
 
 
-class GeminiError(Exception):
-    """No answer from Gemini. The message is safe to show to users."""
-
-
-class GeneratedAnswer(BaseModel):
-    """The form Gemini must fill in."""
-
-    answered: bool  # False if the passages do not contain the answer
-    answer: str
-
-
 def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
     """Send the prompt to Google. It leaves this computer!"""
     if not (settings.GEMINI_API_KEY and settings.GEMINI_API_KEY.get_secret_value()):
-        raise GeminiError("AI answers are not set up: GEMINI_API_KEY is missing")
+        raise LanguageModelError("AI answers are not set up: GEMINI_API_KEY is missing")
 
     from google.genai import errors, types
 
@@ -51,11 +41,11 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
         )
     except errors.APIError as error:
         logger.error("Gemini refused the request: %s", error)
-        raise GeminiError(_explain(error.code)) from error
+        raise LanguageModelError(_explain(error.code)) from error
     except Exception as error:
         # No internet, too slow, ... The library does not document these types.
         logger.exception("Could not reach Gemini")
-        raise GeminiError("Gemini could not be reached. Try again later") from error
+        raise LanguageModelError("Gemini could not be reached. Try again later") from error
 
     try:
         return GeneratedAnswer.model_validate_json(response.text or "")
@@ -63,7 +53,7 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
         # For example blocked by a safety filter, or cut off in the middle.
         reasons = [str(item.finish_reason) for item in response.candidates or []]
         logger.error("Gemini gave no usable answer: %s", reasons)
-        raise GeminiError("Gemini gave no usable answer. Try again") from error
+        raise LanguageModelError("Gemini gave no usable answer. Try again") from error
 
 
 def _explain(code: int) -> str:

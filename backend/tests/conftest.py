@@ -8,7 +8,7 @@ from qdrant_client import QdrantClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
-from app.core.config import BACKEND_DIR, settings
+from app.core.config import BACKEND_DIR, LLMProvider, settings
 from app.core.security import create_access_token
 from app.db.session import engine as app_engine
 from app.db.session import get_db
@@ -87,9 +87,11 @@ def test_collection(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def no_gemini_key(monkeypatch):
-    """No test can send anything to Google."""
+def no_language_model(monkeypatch):
+    """No test can send anything to Google, or wait for a slow local model."""
     monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+    monkeypatch.setattr(settings, "LLM_PROVIDER", LLMProvider.OLLAMA)
+    monkeypatch.setattr(settings, "OLLAMA_URL", "http://127.0.0.1:1")
 
 
 @pytest.fixture(scope="session")

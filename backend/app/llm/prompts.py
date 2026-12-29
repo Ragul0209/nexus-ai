@@ -1,4 +1,4 @@
-"""What we tell Gemini."""
+"""What we tell the language model."""
 
 import json
 from collections.abc import Sequence

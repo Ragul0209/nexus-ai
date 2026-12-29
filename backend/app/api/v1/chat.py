@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException, status
 
 from app.core.dependencies import CurrentUser, DbSession, get_owned_workspace
-from app.llm.gemini import GeminiError
+from app.llm.generator import LanguageModelError
 from app.retrieval.vector_store import VectorStoreError
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.search import SearchResult
@@ -18,7 +18,8 @@ router = APIRouter(prefix="/chat", tags=["Chat"])
 def chat(data: ChatRequest, current_user: CurrentUser, db: DbSession) -> ChatResponse:
     """Answer a question using only the workspace's documents.
 
-    The question and the best matching passages are sent to Google Gemini.
+    The model runs on this computer, unless the settings choose Gemini. Then
+    the question and the best matching passages are sent to Google.
     """
     workspace = get_owned_workspace(data.workspace_id, current_user, db)
     try:
@@ -29,7 +30,7 @@ def chat(data: ChatRequest, current_user: CurrentUser, db: DbSession) -> ChatRes
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "Search is unavailable right now. Try again later",
         ) from None
-    except GeminiError as error:
+    except LanguageModelError as error:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, str(error)
         ) from None

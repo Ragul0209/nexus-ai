@@ -716,7 +716,7 @@ Phase 10: hybrid search (app/retrieval/hybrid.py), now the default method of /se
 
 Phase 11: app/retrieval/reranker.py reorders the top 20 hybrid results with cross-encoder/ms-marco-MiniLM-L-6-v2, as the search method "reranked". On five blueprint questions it was better on 2, equal on 2 and worse on 1, and it adds about 1.4 seconds on the laptop CPU. So hybrid stays the default until the Phase 16 benchmark decides.
 
-Phase 12: POST /api/v1/chat (app/services/chat_service.py) sends the top 5 hybrid passages to Gemini (app/llm/gemini.py, rules in app/llm/prompts.py) and returns the answer, or "not enough information". Tests replace Gemini with a fake and can never send anything to Google. Not yet verified with a real answer: on 2026-12-29 Google refused the developer's project with 403, "free tier is not available for this project".
+Phase 12: POST /api/v1/chat (app/services/chat_service.py) gives the top 3 reranked passages to a language model and returns its answer, or "not enough information". app/llm/generator.py chooses the provider from LLM_PROVIDER: ollama (default, on this computer) or gemini (sends text to Google). It must never fall back from one to the other. Tests replace the model with a fake. On 2026-12-29 Google refused the developer's Gemini project ("free tier is not available"), so Gemini is not verified with a real answer. With qwen3.5:4b, five blueprint questions were all answered correctly (two of them by refusing), in about 29 seconds each on the laptop CPU. With 5 hybrid passages it took about 45 seconds.
 
 Not started: Phase 13 (context assembly and citations) and everything after it.
 

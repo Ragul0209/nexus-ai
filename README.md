@@ -6,8 +6,8 @@ documents and source code, ask questions, and get answers with citations.
 **Status:** early development. The FastAPI backend, the PostgreSQL connection,
 registration, login, private workspaces, document upload, text extraction,
 chunking, background indexing in Qdrant and search by meaning,
-by keywords or both, and reranking work. Answers written by Google Gemini are built, but need a
-Gemini project with access to the API. Checked citations are not built yet.
+by keywords or both, and reranking work. Answers are written by a language model on this
+computer (Ollama) or by Google Gemini. Checked citations are not built yet.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -58,11 +58,19 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
 | `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
-| `POST /api/v1/chat` | Answer a question from the documents, using Gemini |
+| `POST /api/v1/chat` | Answer a question from the documents |
 
-`/chat` needs `GEMINI_API_KEY` in `.env`. It **sends the question and up to five
-passages to Google**; nothing else in this project sends document text anywhere.
-On Google's free tier people may read them, so never use private documents.
+`/chat` uses [Ollama](https://ollama.com/download) by default, so document text
+stays on this computer. Install it, then download the model once:
+
+```powershell
+ollama pull qwen3.5:4b
+```
+
+With `LLM_PROVIDER=gemini` and a `GEMINI_API_KEY` in `.env`, `/chat` instead
+**sends the question and up to three passages to Google**. On Google's free tier
+people may read them, so never use private documents with it. The app never
+switches from Ollama to Gemini by itself.
 
 An upload is answered immediately and indexed in the background. The status of
 its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or
