@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.core.dependencies import CurrentUser, DbSession, get_owned_workspace
 from app.llm.generator import LanguageModelError
 from app.retrieval.vector_store import VectorStoreError
-from app.schemas.chat import ChatRequest, ChatResponse
+from app.schemas.chat import ChatRequest, ChatResponse, CitationResponse
 from app.schemas.search import SearchResult
 from app.services import chat_service
 
@@ -37,5 +37,9 @@ def chat(data: ChatRequest, current_user: CurrentUser, db: DbSession) -> ChatRes
     return ChatResponse(
         answered=result.answered,
         answer=result.answer,
+        citations=[
+            CitationResponse.from_citation(number, citation)
+            for number, citation in enumerate(result.citations, start=1)
+        ],
         passages=[SearchResult.from_retrieved(item) for item in result.passages],
     )

@@ -7,7 +7,7 @@ documents and source code, ask questions, and get answers with citations.
 registration, login, private workspaces, document upload, text extraction,
 chunking, background indexing in Qdrant and search by meaning,
 by keywords or both, and reranking work. Answers are written by a language model on this
-computer (Ollama) or by Google Gemini. Checked citations are not built yet.
+computer (Ollama) or by Google Gemini.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -58,7 +58,7 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
 | `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
-| `POST /api/v1/chat` | Answer a question from the documents |
+| `POST /api/v1/chat` | Answer a question from the documents, with checked citations |
 
 `/chat` uses [Ollama](https://ollama.com/download) by default, so document text
 stays on this computer. Install it, then download the model once:

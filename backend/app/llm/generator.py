@@ -13,6 +13,7 @@ class GeneratedAnswer(BaseModel):
     """The form the model must fill in."""
 
     answered: bool  # False if the passages do not contain the answer
+    quotes: list[str]  # before the answer, so that it looks for evidence first
     answer: str
 
 
