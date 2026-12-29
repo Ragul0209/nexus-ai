@@ -698,7 +698,9 @@ Phase 4A: app/ingestion/extractors turns PDF, DOCX, TXT, Markdown and Python fil
 
 Phase 4B: upload, list, view and delete documents under /api/v1/documents, with the documents and document_versions tables (migration 0002). Files are stored in backend/storage under our own IDs. The extracted text is not stored; Phase 5 reads it again from the file and saves it as chunks. Any route for a single document must use the OwnedDocument dependency.
 
-Not started: everything from Phase 5 (text cleaning and chunking) onwards.
+Phase 5A: app/ingestion has the cleaner (PDF and DOCX only), the tokenizer and the chunker. Chunks have at most 450 tokens because the embedding model reads only 512. They are not connected to uploads yet.
+
+Not started: saving chunks (Phase 5B), and everything from Phase 6 onwards.
 
 Inspect the existing source files and verify functionality before proceeding.
 
