@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     # 127.0.0.1, because "localhost" can be slow to connect on Windows.
     QDRANT_URL: str = "http://127.0.0.1:6333"
     QDRANT_COLLECTION: str = "nexus_knowledge"
+    INDEX_IN_BACKGROUND: bool = True  # the tests turn this off
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",

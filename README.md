@@ -4,8 +4,8 @@ Enterprise Knowledge & Engineering Intelligence Platform: upload technical
 documents and source code, ask questions, and get answers with citations.
 
 **Status:** early development. The FastAPI backend, the PostgreSQL connection,
-registration, login, private workspaces and document upload, text extraction
-and chunking work. Search, retrieval and answer generation are not built yet.
+registration, login, private workspaces, document upload, text extraction,
+chunking and background indexing in Qdrant work. Search, retrieval and answer generation are not built yet.
 See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
@@ -53,6 +53,11 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/documents?workspace_id=...` | List a workspace's documents |
 | `GET`, `DELETE /api/v1/documents/{id}` | View or delete a document |
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
+| `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
+
+An upload is answered immediately and indexed in the background. The status of
+its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or
+to `failed`. Run only one server process, because each one starts an indexer.
 
 ## Change the database schema
 

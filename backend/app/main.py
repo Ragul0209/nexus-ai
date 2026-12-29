@@ -1,4 +1,6 @@
 import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
@@ -10,13 +12,27 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api.v1 import auth, documents, workspaces
 from app.core.config import settings
 from app.db.session import engine
+from app.services import indexing_service
 
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    """Runs once: the part before yield at startup, the rest at shutdown."""
+    if not settings.INDEX_IN_BACKGROUND:
+        yield
+        return
+    worker = indexing_service.start_worker()
+    yield
+    indexing_service.stop_worker(worker)
+
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
-    description="Enterprise Knowledge and Engineering Intelligence Platform"
+    description="Enterprise Knowledge and Engineering Intelligence Platform",
+    lifespan=lifespan
 )
 
 app.include_router(auth.router, prefix="/api/v1")

@@ -84,6 +84,27 @@ def list_chunks(
     return document_service.list_chunks(db, document.id, limit, offset)
 
 
+@router.post(
+    "/{document_id}/reindex",
+    response_model=DocumentResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def reindex_document(document: OwnedDocument, db: DbSession) -> Document:
+    """Index the current version again, for example after it failed."""
+    try:
+        document_service.reindex_document(db, document)
+    except document_service.NothingToIndexError:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "This document has no chunks. Delete it and upload the file again",
+        ) from None
+    except document_service.WorkspaceDeletedError:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "Document not found"
+        ) from None
+    return document
+
+
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_document(document: OwnedDocument, db: DbSession) -> None:
     try:

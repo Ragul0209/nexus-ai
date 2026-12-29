@@ -11,9 +11,13 @@ from app.db.base import Base
 
 
 class VersionStatus(StrEnum):
-    """How far a file has got. Later phases add their own steps."""
+    """How far a file has got."""
 
-    CHUNKED = "chunked"
+    CHUNKED = "chunked"  # saved, and waiting to be indexed
+    INDEXING = "indexing"
+    INDEXED = "indexed"  # can be searched
+    FAILED = "failed"  # can be tried again
+    REPLACED = "replaced"  # a newer version exists
 
 
 class Document(Base):

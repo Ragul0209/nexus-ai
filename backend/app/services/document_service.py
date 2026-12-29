@@ -5,7 +5,7 @@ import uuid
 from collections.abc import Sequence
 from pathlib import PurePath
 
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.ingestion.chunker import TextChunk
@@ -15,10 +15,11 @@ from app.models import (
     ChunkType,
     Document,
     DocumentVersion,
+    VectorDeletion,
     VersionStatus,
     Workspace,
 )
-from app.services import file_storage
+from app.services import file_storage, indexing_service
 
 
 class InvalidFileNameError(Exception):
@@ -32,6 +33,10 @@ class DuplicateContentError(Exception):
 
 
 class WorkspaceDeletedError(Exception):
+    pass
+
+
+class NothingToIndexError(Exception):
     pass
 
 
@@ -91,13 +96,40 @@ def upload_document(
             )
         )
         db.flush()  # insert it now, because the chunks refer to it
+        db.execute(
+            update(DocumentVersion)
+            .where(
+                DocumentVersion.document_id == document.id,
+                DocumentVersion.id != version_id,
+            )
+            .values(status=VersionStatus.REPLACED)
+        )
         _replace_chunks(db, document, version_id, processed.chunks)
         db.commit()
     except Exception:
         db.rollback()
         file_storage.delete_file(storage_path)
         raise
+    indexing_service.wake_worker()
     return document
+
+
+def reindex_document(db: Session, document: Document) -> None:
+    """Make the vectors again, for example after indexing failed."""
+    _lock_workspace(db, document.workspace_id)
+    # Only the current version has chunks.
+    version_id = db.scalar(
+        select(Chunk.version_id).where(Chunk.document_id == document.id).limit(1)
+    )
+    if version_id is None:
+        raise NothingToIndexError
+    db.execute(
+        update(DocumentVersion)
+        .where(DocumentVersion.id == version_id)
+        .values(status=VersionStatus.CHUNKED)
+    )
+    db.commit()
+    indexing_service.wake_worker()
 
 
 def list_documents(db: Session, workspace_id: uuid.UUID) -> Sequence[Document]:
@@ -141,8 +173,10 @@ def delete_document(db: Session, document: Document) -> None:
             DocumentVersion.document_id == document.id
         )
     ).all()
+    db.add(VectorDeletion(workspace_id=document.workspace_id, document_id=document.id))
     db.delete(document)  # PostgreSQL deletes its versions and chunks (CASCADE)
     db.commit()
+    indexing_service.wake_worker()
     # Files go last: if the commit fails, nothing has been lost.
     for path in paths:
         file_storage.delete_file(path)

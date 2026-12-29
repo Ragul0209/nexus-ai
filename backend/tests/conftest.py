@@ -81,7 +81,8 @@ def storage_dir(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def test_collection(monkeypatch):
-    """No test can touch the real vectors."""
+    """No test can touch the real vectors or index the real database."""
+    monkeypatch.setattr(settings, "INDEX_IN_BACKGROUND", False)
     monkeypatch.setattr(settings, "QDRANT_COLLECTION", TEST_COLLECTION)
 
 

@@ -7,8 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Workspace
-from app.services import file_storage
+from app.models import VectorDeletion, Workspace
+from app.services import file_storage, indexing_service
 
 
 class WorkspaceNameTakenError(Exception):
@@ -52,7 +52,9 @@ def get_owned_workspace(
 
 def delete_workspace(db: Session, workspace: Workspace) -> None:
     workspace_id = workspace.id
+    db.add(VectorDeletion(workspace_id=workspace_id))
     db.delete(workspace)  # PostgreSQL deletes its documents too (CASCADE)
     db.commit()
+    indexing_service.wake_worker()
     # Files go last: if the commit fails, nothing has been lost.
     file_storage.delete_workspace_files(workspace_id)

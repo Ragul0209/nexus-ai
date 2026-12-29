@@ -706,7 +706,9 @@ Phase 6: app/retrieval/embeddings.py turns text into 384-number vectors with bge
 
 Phase 7A: Qdrant runs in Docker (docker-compose.yml). app/retrieval/vector_store.py saves, searches and deletes vectors; every search requires a workspace ID. Tests use the nexus_knowledge_test collection.
 
-Not started: Phase 7B (index uploads in the background, and delete vectors with their documents and workspaces) and everything after it.
+Phase 7B: app/services/indexing_service.py runs one background thread that indexes uploads. The status of document_versions is its to-do list, and the vector_deletions table (migration 0004) lists vectors to delete. POST /api/v1/documents/{id}/reindex tries again. Vectors can outlive their chunks for a moment, so search must look up its results in PostgreSQL. Run only one server process.
+
+Not started: Phase 8 (dense retrieval) and everything after it.
 
 Inspect the existing source files and verify functionality before proceeding.
 
