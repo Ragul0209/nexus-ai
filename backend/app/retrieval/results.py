@@ -15,6 +15,9 @@ class RetrievedChunk:
     chunk: Chunk
     file_name: str
     score: float  # for ordering only; each search method has its own scale
+    # Positions in the two lists that hybrid search merged; None if not in one.
+    dense_rank: int | None = None
+    keyword_rank: int | None = None
 
 
 def load_results(

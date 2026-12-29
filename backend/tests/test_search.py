@@ -38,7 +38,9 @@ def fast_embeddings(monkeypatch):
 
 
 def ask(api, user, workspace_id, question="anything", **extra):
-    body = {"workspace_id": workspace_id, "question": question, **extra}
+    """Searches by meaning unless a test chooses another method."""
+    body = {"workspace_id": workspace_id, "question": question, "method": "dense"}
+    body.update(extra)
     return api.post(URL, json=body, headers=user)
 
 

@@ -712,7 +712,9 @@ Phase 8: POST /api/v1/search finds the chunks closest in meaning to a question (
 
 Phase 9: keyword search with our own BM25 (app/retrieval/bm25.py). app/retrieval/keyword.py keeps the word index of the 8 most recently searched workspaces in memory and rebuilds one when its document versions change. /search takes "method": "dense" or "keyword". Every method must finish with load_results (app/retrieval/results.py), which checks the workspace.
 
-Not started: Phase 10 (combining both lists with RRF) and everything after it.
+Phase 10: hybrid search (app/retrieval/hybrid.py), now the default method of /search. It merges the top 20 of each method with Reciprocal Rank Fusion, k = 60 (app/retrieval/fusion.py), and reports each result's position in both lists. If Qdrant is off, only the keyword method works.
+
+Not started: Phase 11 (cross-encoder reranking) and everything after it.
 
 Inspect the existing source files and verify functionality before proceeding.
 
