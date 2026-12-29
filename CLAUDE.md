@@ -694,7 +694,11 @@ Phase 3A: registration, login and the current-user endpoint under /api/v1/auth, 
 
 Phase 3B: create, list, view and delete workspaces under /api/v1/workspaces. Any route for a single workspace must use the OwnedWorkspace dependency, which returns 404 unless the logged-in user owns it.
 
-Not started: everything from Phase 4 (document upload and extraction) onwards.
+Phase 4A: app/ingestion/extractors turns PDF, DOCX, TXT, Markdown and Python files into text sections.
+
+Phase 4B: upload, list, view and delete documents under /api/v1/documents, with the documents and document_versions tables (migration 0002). Files are stored in backend/storage under our own IDs. The extracted text is not stored; Phase 5 reads it again from the file and saves it as chunks. Any route for a single document must use the OwnedDocument dependency.
+
+Not started: everything from Phase 5 (text cleaning and chunking) onwards.
 
 Inspect the existing source files and verify functionality before proceeding.
 
