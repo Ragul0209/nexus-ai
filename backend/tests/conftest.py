@@ -4,6 +4,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from qdrant_client import QdrantClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
@@ -15,6 +16,7 @@ from app.main import app
 from app.models import User
 
 TEST_DATABASE = "nexus_ai_test"
+TEST_COLLECTION = "nexus_knowledge_test"
 
 
 def migrate(engine: Engine, direction: str, revision: str) -> None:
@@ -75,6 +77,20 @@ def storage_dir(tmp_path, monkeypatch):
     folder = tmp_path / "storage"
     monkeypatch.setattr(settings, "STORAGE_DIR", folder)
     return folder
+
+
+@pytest.fixture(autouse=True)
+def test_collection(monkeypatch):
+    """No test can touch the real vectors."""
+    monkeypatch.setattr(settings, "QDRANT_COLLECTION", TEST_COLLECTION)
+
+
+@pytest.fixture(scope="session")
+def qdrant() -> None:
+    """Start each test run without the vectors of the previous one."""
+    client = QdrantClient(url=settings.QDRANT_URL, check_compatibility=False)
+    client.delete_collection(TEST_COLLECTION)
+    client.close()
 
 
 @pytest.fixture

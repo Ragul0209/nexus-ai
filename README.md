@@ -10,8 +10,20 @@ See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
 
 ## Run the backend (Windows PowerShell)
 
-Requires Python 3.13 and PostgreSQL, with two databases owned by the app's user:
-`nexus_ai`, and `nexus_ai_test` for the tests.
+Requires Python 3.13, Docker Desktop, and PostgreSQL with two databases owned by
+the app's user: `nexus_ai`, and `nexus_ai_test` for the tests.
+
+Open Docker Desktop, then start Qdrant (the vector database) from the project root:
+
+```powershell
+docker compose up -d     # start
+docker compose stop      # stop; the vectors are kept
+```
+
+`docker compose down -v` also deletes all vectors. Qdrant's own page is
+http://localhost:6333/dashboard
+
+Then start the backend:
 
 ```powershell
 cd backend
@@ -54,8 +66,9 @@ python -m alembic upgrade head
 ## Run the tests
 
 The tests rebuild the tables in `nexus_ai_test` on every run, so never keep data there.
+The same goes for the `nexus_knowledge_test` collection in Qdrant.
 
-From `backend/`, with the virtual environment active and PostgreSQL running:
+From `backend/`, with the virtual environment active, and PostgreSQL and Qdrant running:
 
 ```powershell
 python -m pytest
