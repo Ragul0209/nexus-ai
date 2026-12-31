@@ -63,6 +63,8 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/conversations?workspace_id=...` | List your conversations in a workspace, the last used first |
 | `GET`, `PATCH`, `DELETE /api/v1/conversations/{id}` | View one with its messages, change its title, or delete it |
 | `POST /api/v1/engineering/debug` | Investigate an error message or traceback using the workspace's files |
+| `GET /api/v1/documents/{id}/symbols` | The functions, classes and methods of a Python file |
+| `POST /api/v1/engineering/explain-code` | Explain one of them step by step, with line numbers |
 | `GET /api/v1/evaluation/results` | The newest benchmark results |
 
 `/chat` and `/engineering/debug` use [Ollama](https://ollama.com/download) by default, so your
@@ -82,6 +84,12 @@ is it valid?" so that search can understand it. `standalone_question` shows the
 result. With Gemini, up to 3 earlier questions and answers are also sent to Google
 for this. Citations are saved as copies, so a conversation keeps its quotes after
 the document is deleted. Delete the conversation too if the text must be gone.
+
+An explanation has two parts. The signature, lines and used code are read by
+Python's parser. The text is written by the language model and can be wrong; its line
+numbers come from our own code. Used code is found through the imports, `self` and
+names in the same file, so this is not a complete dependency analysis. With Gemini,
+the code and the code it uses are sent to Google.
 
 Python files are split into functions, classes and methods, and search results
 and citations name them. The code is only read, never run. A file with a syntax

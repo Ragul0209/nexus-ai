@@ -16,10 +16,10 @@ def workspace_id(api, alice):
     return response.json()["id"]
 
 
-def upload(api, user, workspace_id, name="notes.txt", data=b"hello"):
+def upload(api, user, workspace_id, name="notes.txt", data=b"hello", folder=""):
     return api.post(
         f"{URL}/upload",
-        params={"workspace_id": workspace_id},
+        params={"workspace_id": workspace_id, "folder": folder},
         files={"file": (name, data)},
         headers=user,
     )

@@ -14,7 +14,8 @@ from app.ingestion.extractors import ExtractionError, UnsupportedFileTypeError
 from app.models import Chunk, Document
 from app.schemas.chunk import ChunkResponse
 from app.schemas.document import DocumentResponse
-from app.services import document_service
+from app.schemas.explain import SymbolResponse
+from app.services import document_service, explain_service
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -84,6 +85,18 @@ def list_chunks(
 ) -> Sequence[Chunk]:
     """The current version's chunks, in document order."""
     return document_service.list_chunks(db, document.id, limit, offset)
+
+
+@router.get("/{document_id}/symbols", response_model=list[SymbolResponse])
+def list_symbols(document: OwnedDocument, db: DbSession) -> list[SymbolResponse]:
+    """The functions, classes and methods of a Python file, in file order."""
+    try:
+        symbols = explain_service.list_symbols(db, document)
+    except explain_service.UnreadableCodeError as error:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)
+        ) from None
+    return [SymbolResponse.model_validate(symbol) for symbol in symbols]
 
 
 @router.post(

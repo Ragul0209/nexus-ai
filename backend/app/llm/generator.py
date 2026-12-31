@@ -28,6 +28,19 @@ class GeneratedCause(BaseModel):
     cause: str
 
 
+class GeneratedStep(BaseModel):
+    quote: str
+    explanation: str
+
+
+class GeneratedExplanation(BaseModel):
+    """The form the model must fill in to explain code."""
+
+    summary: str
+    steps: list[GeneratedStep]
+    result: str
+
+
 class GeneratedDiagnosis(BaseModel):
     """The form the model must fill in for an error."""
 

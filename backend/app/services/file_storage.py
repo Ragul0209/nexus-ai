@@ -23,6 +23,10 @@ def save_file(workspace_id: uuid.UUID, version_id: uuid.UUID, data: bytes) -> st
     return relative_path
 
 
+def read_file(relative_path: str) -> bytes:
+    return (settings.STORAGE_DIR / relative_path).read_bytes()
+
+
 def delete_file(relative_path: str) -> None:
     try:
         (settings.STORAGE_DIR / relative_path).unlink(missing_ok=True)

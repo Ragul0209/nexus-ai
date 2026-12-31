@@ -732,7 +732,9 @@ On 2026-12-31 the developer decided to build the complete application, not only 
 
 Search history: every successful /search is saved in retrieval_logs (migration 0007, app/services/search_history_service.py) with its method, chunk IDs and time. GET and DELETE /api/v1/search/history list and clear it. If saving fails, the search still succeeds. Chat retrieval is not logged. The chunk IDs may no longer exist.
 
-Not built yet: /engineering/explain-code, /engineering/analyse-schema, Phase 17 (React frontend) and Phase 18.
+Explain code: POST /api/v1/engineering/explain-code (app/services/explain_service.py) explains a function, class or method of an uploaded Python file; GET /api/v1/documents/{id}/symbols lists them. app/code_intelligence/outline.py reads the stored file with ast and follows imports, self and names of the same file to the code that is used; an unclear import is left out. This is not a complete dependency analysis. The model quotes lines, and our code finds their numbers. The text itself is not proven: with qwen3.5:4b, two of three real explanations contained a wrong claim at first (an invented reason, "many-to-many" instead of one-to-many). After the instructions forbade invented reasons, the same three had no wrong claim, but one step pointed to the wrong line.
+
+Not built yet: /engineering/analyse-schema, Phase 17 (React frontend) and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 
