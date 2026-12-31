@@ -7,6 +7,8 @@ const TABS = [
   { path: "", label: "Documents" },
   { path: "/chat", label: "Chat" },
   { path: "/search", label: "Search" },
+  { path: "/debug", label: "Debug" },
+  { path: "/explain", label: "Explain" },
 ];
 
 /** The name and the tabs above every page of one workspace. */
@@ -21,14 +23,14 @@ export function WorkspaceLayout() {
         ← Workspaces
       </Link>
       <h1 className="mt-1 text-2xl font-semibold wrap-anywhere">{workspace?.name ?? "…"}</h1>
-      <nav aria-label="Workspace" className="mt-4 mb-6 flex gap-6 border-b border-line">
+      <nav aria-label="Workspace" className="mt-4 mb-6 flex gap-5 overflow-x-auto border-b sm:gap-6 border-line">
         {TABS.map(({ path, label }) => (
           <NavLink
             key={label}
             to={`/workspaces/${workspaceId}${path}`}
             end={path === ""}
             className={({ isActive }) =>
-              `-mb-px border-b-2 py-2 text-sm font-medium ${
+              `border-b-2 py-2 text-sm font-medium ${
                 isActive ? "border-accent text-accent" : "border-transparent text-muted"
               }`
             }

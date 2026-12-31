@@ -67,6 +67,7 @@ API documentation: http://localhost:8000/docs
 | `POST /api/v1/engineering/explain-code` | Explain one of them step by step, with line numbers |
 | `POST /api/v1/engineering/analyse-schema` | Find tables, relationships and possible problems in `CREATE TABLE` statements (PostgreSQL, MySQL, SQLite) |
 | `GET /api/v1/evaluation/results` | The newest benchmark results |
+| `GET /api/v1/dashboard` | Numbers, recent conversations and recent activity of all your workspaces |
 
 `/chat` and `/engineering/debug` use [Ollama](https://ollama.com/download) by default, so your
 text stays on this computer. Install it, then download the model once:
@@ -117,13 +118,18 @@ npm install     # only the first time, or after package.json changed
 npm run dev
 ```
 
-Then open http://localhost:5173. So far it has registration, login, workspaces and:
+Then open http://localhost:5173. It has registration, login, workspaces and:
 
 - Documents: upload files or a whole project folder, follow the indexing, read the
   pieces that search works with, reindex and delete.
 - Chat: ask questions, continue saved conversations and click a source to see it in
   its document. An answer takes about 40 seconds on a laptop CPU.
 - Search: compare the four search methods and repeat earlier searches.
+- Debug: paste a traceback; see where it is in your files, possible causes and steps.
+- Explain: choose a function of an uploaded Python file and have it explained.
+- Schema (in the header): find relationships and possible problems in SQL tables.
+- Benchmark (in the header): the measured quality of the search methods and answers.
+- Home: your workspaces, the number of documents, recent conversations and activity.
 
 - `npm test` runs the tests, without a backend.
 - `npm run build` checks the types and makes the files for production in `dist/`.

@@ -13,6 +13,7 @@ from app.api.v1 import (
     auth,
     chat,
     conversations,
+    dashboard,
     documents,
     engineering,
     evaluation,
@@ -45,6 +46,7 @@ app = FastAPI(
 )
 
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
 app.include_router(search.router, prefix="/api/v1")

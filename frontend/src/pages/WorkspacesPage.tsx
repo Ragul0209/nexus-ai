@@ -1,5 +1,6 @@
 import { LoadError } from "../components/LoadError";
 import { NewWorkspaceForm } from "../components/NewWorkspaceForm";
+import { HomeNumbers, RecentWork } from "../components/Overview";
 import { WorkspaceCard } from "../components/WorkspaceCard";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 
@@ -12,6 +13,7 @@ export function WorkspacesPage() {
       <p className="mt-1 text-muted">
         A workspace holds the documents and code of one project.
       </p>
+      <HomeNumbers />
       <div className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-label="Your workspaces">
           {isPending && <p className="text-muted">Loading…</p>}
@@ -29,6 +31,7 @@ export function WorkspacesPage() {
         </section>
         <NewWorkspaceForm />
       </div>
+      <RecentWork />
     </>
   );
 }

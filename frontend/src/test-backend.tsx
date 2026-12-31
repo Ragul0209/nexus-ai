@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router";
 
 import { App } from "./App";
 import { api } from "./services/api";
+import type { Dashboard } from "./types/api";
 
 // A small backend in memory, for tests only. Everything else is real: the
 // pages, the hooks and the Axios settings.
@@ -18,19 +19,36 @@ export interface FakeRequest {
 }
 type Reply = [status: number, data?: unknown];
 
+export const emptyDashboard: Dashboard = {
+  workspaces: 0,
+  documents: 0,
+  indexed: 0,
+  waiting: 0,
+  failed: 0,
+  recent_conversations: [],
+  recent_activity: [],
+};
+
 export let requests: FakeRequest[] = [];
 export let replies: Record<string, (request: FakeRequest) => Reply | Promise<Reply>> = {};
 
 export function startFakeBackend(newReplies: typeof replies) {
   requests = [];
-  replies = { "GET /auth/me": () => [200, { username: "Ada" }], ...newReplies };
+  replies = {
+    "GET /auth/me": () => [200, { username: "Ada" }],
+    "GET /dashboard": () => [200, emptyDashboard],
+    ...newReplies,
+  };
   api.defaults.adapter = answer;
 }
+
+// Here the second part is a name, not an ID.
+const NO_ID = /^\/(auth|engineering|evaluation)\/|\/(upload|history)$/;
 
 async function answer(config: InternalAxiosRequestConfig) {
   const parts = config.url!.split("/"); // ["", "documents", "<id>", "chunks"]
   let id = "";
-  const hasId = parts.length > 2 && parts[1] !== "auth" && !["upload", "history"].includes(parts[2]!);
+  const hasId = parts.length > 2 && !NO_ID.test(config.url!);
   if (hasId) [id, parts[2]] = [parts[2]!, ":id"];
   const data = config.data;
   const request: FakeRequest = {

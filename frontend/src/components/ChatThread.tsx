@@ -8,6 +8,7 @@ import { Button } from "./Button";
 import { CitationList } from "./CitationList";
 import { ErrorMessage } from "./ErrorMessage";
 import { LoadError } from "./LoadError";
+import { Waiting } from "./Waiting";
 
 interface Props {
   workspaceId: string;
@@ -59,7 +60,7 @@ export function ChatThread({ workspaceId, conversationId }: Props) {
         {ask.isPending && (
           <>
             <UserBubble text={ask.variables} />
-            <Waiting />
+            <Waiting text="Reading your documents and writing the answer." />
           </>
         )}
         <div ref={end} className="scroll-mb-48" />
@@ -123,22 +124,5 @@ function MessageBubble({ message, workspaceId }: { message: Message; workspaceId
       )}
       <CitationList workspaceId={workspaceId} citations={message.citations} />
     </article>
-  );
-}
-
-function Waiting() {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <div className="rounded-lg border border-line bg-panel p-4 text-sm text-muted">
-      Reading your documents and writing the answer. This can take a minute.{" "}
-      {/* Not read aloud every second. */}
-      <span aria-live="off" className="font-mono">
-        {seconds} s
-      </span>
-    </div>
   );
 }

@@ -45,6 +45,14 @@ export function DocumentPage() {
             {document.data.file_name}
           </h2>
           <StatusBadge status={document.data.versions[0]!.status} />
+          {document.data.file_type === "py" && (
+            <Link
+              to={`/workspaces/${workspaceId}/explain?document=${documentId}`}
+              className="text-sm font-medium text-accent hover:underline"
+            >
+              Explain this code
+            </Link>
+          )}
         </div>
       )}
       <p className="mt-2 text-muted">
