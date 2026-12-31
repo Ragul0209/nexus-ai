@@ -6,10 +6,10 @@ import logging
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import settings
-from app.llm.generator import GeneratedAnswer, LanguageModelError
+from app.llm.generator import LanguageModelError
 
 if TYPE_CHECKING:
     from google.genai import Client
@@ -21,7 +21,9 @@ ATTEMPTS = 2  # try once more after a short problem
 MAX_OUTPUT_TOKENS = 8192  # includes the model's hidden thinking
 
 
-def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
+def generate[Form: BaseModel](
+    instructions: str, prompt: str, form: type[Form]
+) -> Form:
     """Send the prompt to Google. It leaves this computer!"""
     if not (settings.GEMINI_API_KEY and settings.GEMINI_API_KEY.get_secret_value()):
         raise LanguageModelError("AI answers are not set up: GEMINI_API_KEY is missing")
@@ -35,7 +37,7 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
             config=types.GenerateContentConfig(
                 system_instruction=instructions,
                 response_mime_type="application/json",
-                response_schema=GeneratedAnswer,
+                response_schema=form,
                 max_output_tokens=MAX_OUTPUT_TOKENS,
             ),
         )
@@ -48,7 +50,7 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
         raise LanguageModelError("Gemini could not be reached. Try again later") from error
 
     try:
-        return GeneratedAnswer.model_validate_json(response.text or "")
+        return form.model_validate_json(response.text or "")
     except ValidationError as error:
         # For example blocked by a safety filter, or cut off in the middle.
         reasons = [str(item.finish_reason) for item in response.candidates or []]

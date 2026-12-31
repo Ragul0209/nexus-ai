@@ -722,7 +722,9 @@ Phase 13: app/retrieval/context.py removes text that passages repeat. The model 
 
 Phase 14: app/code_intelligence/python_splitter.py uses ast to split Python files into functions, classes and methods (never running them), and falls back to the normal chunker. chunks.symbol (migration 0005) holds the name. Uploads take an optional folder, so files with the same name do not replace each other. /chat now takes passages up to 1,350 tokens (at most 10) instead of exactly 3. On 14 questions about this backend, that much text contained the complete function for 11 (hybrid order) or 9 (reranked), against 8 and 7 with the normal chunker. Adding file and function names to the searched text did not help, so it was left out. There is no analysis of calls or dependencies between functions.
 
-Not started: Phase 15 (debugging assistance) and everything after it. Conversations are not saved yet.
+Phase 15: POST /api/v1/engineering/debug (app/services/debug_service.py). app/code_intelligence/traceback_parser.py reads the error type, message and places from a Python traceback; the places are checked against the uploaded files and are facts. The language model then suggests causes, steps and missing information. A cause is "supported" only if one of its quotes is found in the passages; otherwise it is marked as a guess. No cause is ever called proven, and nothing is executed. Verified with qwen3.5:4b on three sample errors (48 and 67 seconds, and 16 for a refusal).
+
+Not started: Phase 16 (evaluation engine) and everything after it. Conversations are not saved yet.
 
 Inspect the existing source files and verify functionality before proceeding.
 

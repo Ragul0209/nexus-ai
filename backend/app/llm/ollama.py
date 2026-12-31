@@ -3,10 +3,10 @@
 import logging
 
 import httpx
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import settings
-from app.llm.generator import GeneratedAnswer, LanguageModelError
+from app.llm.generator import LanguageModelError
 
 logger = logging.getLogger(__name__)
 
@@ -14,10 +14,12 @@ TIMEOUT_SECONDS = 300  # a laptop without a graphics card is slow
 # Tokens for the prompt and the answer together. Ollama's own default of 4096
 # is too close to the size of our prompt, and it cuts off what does not fit.
 CONTEXT_TOKENS = 8192
-MAX_ANSWER_TOKENS = 800
+MAX_ANSWER_TOKENS = 1200
 
 
-def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
+def generate[Form: BaseModel](
+    instructions: str, prompt: str, form: type[Form]
+) -> Form:
     try:
         response = httpx.post(
             f"{settings.OLLAMA_URL}/api/chat",
@@ -27,7 +29,7 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
                     {"role": "system", "content": instructions},
                     {"role": "user", "content": prompt},
                 ],
-                "format": GeneratedAnswer.model_json_schema(),
+                "format": form.model_json_schema(),
                 "stream": False,
                 "think": False,  # hidden thinking would take minutes here
                 "options": {
@@ -40,7 +42,7 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
             trust_env=False,  # never through a proxy: the text stays here
         )
         response.raise_for_status()
-        return GeneratedAnswer.model_validate_json(
+        return form.model_validate_json(
             response.json()["message"]["content"]
         )
     except httpx.ConnectError as error:

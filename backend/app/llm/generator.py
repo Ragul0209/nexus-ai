@@ -10,15 +10,34 @@ class LanguageModelError(Exception):
 
 
 class GeneratedAnswer(BaseModel):
-    """The form the model must fill in."""
+    """The form the model must fill in for a question."""
 
     answered: bool  # False if the passages do not contain the answer
     quotes: list[str]  # before the answer, so that it looks for evidence first
     answer: str
 
 
-def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
-    """Uses only the provider in the settings, and never another one instead.
+class GeneratedCause(BaseModel):
+    quotes: list[str]
+    cause: str
+
+
+class GeneratedDiagnosis(BaseModel):
+    """The form the model must fill in for an error."""
+
+    related: bool  # False if the passages have nothing to do with the error
+    explanation: str
+    possible_causes: list[GeneratedCause]
+    steps: list[str]
+    missing_information: list[str]
+
+
+def generate[Form: BaseModel](
+    instructions: str, prompt: str, form: type[Form]
+) -> Form:
+    """Let the model fill in the form.
+
+    Uses only the provider in the settings, and never another one instead.
 
     Switching to Gemini when Ollama is off would send private text to Google
     without anyone noticing.
@@ -27,5 +46,5 @@ def generate_answer(instructions: str, prompt: str) -> GeneratedAnswer:
     from app.llm import gemini, ollama
 
     if settings.LLM_PROVIDER == LLMProvider.GEMINI:
-        return gemini.generate_answer(instructions, prompt)
-    return ollama.generate_answer(instructions, prompt)
+        return gemini.generate(instructions, prompt, form)
+    return ollama.generate(instructions, prompt, form)

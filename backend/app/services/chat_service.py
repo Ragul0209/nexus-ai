@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.ingestion.chunker import MAX_TOKENS
 from app.llm import generator
 from app.llm.citations import Citation, find_citations
+from app.llm.generator import GeneratedAnswer
 from app.llm.prompts import ANSWER_INSTRUCTIONS, build_prompt
 from app.retrieval.context import assemble_passages
 from app.retrieval.reranker import search_reranked
@@ -49,7 +50,7 @@ def answer_question(db: Session, workspace_id: uuid.UUID, question: str) -> Chat
     # The model can take many seconds. Give the database connection back first, so
     # that waiting questions do not use up all connections.
     db.close()
-    generated = generator.generate_answer(ANSWER_INSTRUCTIONS, prompt)
+    generated = generator.generate(ANSWER_INSTRUCTIONS, prompt, GeneratedAnswer)
     if not generated.answered or not generated.answer.strip():
         return not_answered
     citations = find_citations(generated.quotes, passages)

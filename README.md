@@ -59,16 +59,17 @@ API documentation: http://localhost:8000/docs
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
 | `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
 | `POST /api/v1/chat` | Answer a question from the documents, with checked citations |
+| `POST /api/v1/engineering/debug` | Investigate an error message or traceback using the workspace's files |
 
-`/chat` uses [Ollama](https://ollama.com/download) by default, so document text
-stays on this computer. Install it, then download the model once:
+`/chat` and `/engineering/debug` use [Ollama](https://ollama.com/download) by default, so your
+text stays on this computer. Install it, then download the model once:
 
 ```powershell
 ollama pull qwen3.5:4b
 ```
 
-With `LLM_PROVIDER=gemini` and a `GEMINI_API_KEY` in `.env`, `/chat` instead
-**sends the question and the best passages (up to 10) to Google**. On Google's free tier
+With `LLM_PROVIDER=gemini` and a `GEMINI_API_KEY` in `.env`, they instead
+**send the question or error and the best passages (up to 10) to Google**. On Google's free tier
 people may read them, so never use private documents with it. The app never
 switches from Ollama to Gemini by itself.
 

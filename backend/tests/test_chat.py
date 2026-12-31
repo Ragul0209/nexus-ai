@@ -43,13 +43,13 @@ def fake_model(monkeypatch):
     """Records every prompt; tests can change the answer."""
     fake = SimpleNamespace(prompts=[], result=reply("A"))
 
-    def generate(instructions, prompt):
+    def generate(instructions, prompt, form):
         fake.prompts.append(json.loads(prompt))
         if isinstance(fake.result, Exception):
             raise fake.result
         return fake.result
 
-    monkeypatch.setattr(generator, "generate_answer", generate)
+    monkeypatch.setattr(generator, "generate", generate)
     return fake
 
 
@@ -178,7 +178,7 @@ def test_ollama_off_never_falls_back_to_gemini(
         raise AssertionError("private text would be sent to Google")
 
     monkeypatch.setattr(settings, "GEMINI_API_KEY", SecretStr("a key"))
-    monkeypatch.setattr(gemini, "generate_answer", leak)
+    monkeypatch.setattr(gemini, "generate", leak)
     upload(api, alice, workspace_id, data=b"cat")
     response = chat(api, alice, workspace_id)
     assert response.status_code == 503
@@ -200,7 +200,7 @@ def test_needs_a_token_and_a_question(api, alice, workspace_id):
 
 @pytest.fixture
 def call_gemini(monkeypatch):
-    """Run the real generate_answer, but with a fake Google behind it."""
+    """Run the real generate(), but with a fake Google behind it."""
 
     def call(result):
         sent = []
@@ -216,7 +216,7 @@ def call_gemini(monkeypatch):
         )
         monkeypatch.setattr(settings, "GEMINI_API_KEY", SecretStr("secret-key"))
         monkeypatch.setattr(gemini, "_client", lambda: client)
-        return gemini.generate_answer("the rules", "the prompt"), sent
+        return gemini.generate("the rules", "the prompt", GeneratedAnswer), sent
 
     return call
 
@@ -249,7 +249,7 @@ def test_every_gemini_problem_has_a_clear_message(call_gemini, caplog, result, m
 
 @pytest.fixture
 def call_ollama(monkeypatch):
-    """Run the real ollama.generate_answer, but with a fake Ollama behind it."""
+    """Run the real ollama.generate(), but with a fake Ollama behind it."""
 
     def call(result):
         sent = []
@@ -261,7 +261,7 @@ def call_ollama(monkeypatch):
             return httpx.Response(result[0], content=result[2], request=httpx.Request("POST", url))
 
         monkeypatch.setattr(httpx, "post", post)
-        return ollama.generate_answer("the rules", "the prompt"), sent
+        return ollama.generate("the rules", "the prompt", GeneratedAnswer), sent
 
     return call
 
