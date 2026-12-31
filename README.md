@@ -60,6 +60,7 @@ API documentation: http://localhost:8000/docs
 | `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
 | `POST /api/v1/chat` | Answer a question from the documents, with checked citations |
 | `POST /api/v1/engineering/debug` | Investigate an error message or traceback using the workspace's files |
+| `GET /api/v1/evaluation/results` | The newest benchmark results |
 
 `/chat` and `/engineering/debug` use [Ollama](https://ollama.com/download) by default, so your
 text stays on this computer. Install it, then download the model once:
@@ -80,6 +81,39 @@ error is split like ordinary text.
 An upload is answered immediately and indexed in the background. The status of
 its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or
 to `failed`. Run only one server process, because each one starts an indexer.
+
+## Benchmark
+
+`evaluation/benchmark.json` has 50 questions about this project's blueprint and
+backend code, each with the text that proves its answer. Six have no answer in
+the files. A run always searches the files of one fixed commit, so results from
+different days can be compared. From `backend/`, with PostgreSQL and Qdrant running:
+
+```powershell
+python -m app.evaluation.runner              # compare the search methods, 90 seconds
+python -m app.evaluation.runner --answers 3  # answer 3 questions of each kind, slow
+```
+
+It does not touch your documents. Results are saved in `evaluation/results/`.
+
+Results of 2026-12-31 for the 44 questions with an answer, on a laptop CPU:
+
+| Method | First result correct | Correct one in top 5 | Recall@5 | Precision@5 | MRR@10 | NDCG@10 | Median time |
+|---|---|---|---|---|---|---|---|
+| Dense | 43% | 70% | 0.57 | 0.21 | 0.55 | 0.52 | 35 ms |
+| Keyword | 45% | 66% | 0.53 | 0.23 | 0.54 | 0.52 | 3 ms |
+| Hybrid | 45% | 77% | 0.59 | 0.23 | 0.59 | 0.58 | 39 ms |
+| Reranked | 55% | 82% | 0.72 | 0.28 | 0.65 | 0.65 | 1029 ms |
+
+Reranking was better than hybrid search on 13 questions, equal on 26 and worse
+on 5. That is a good sign but not proof: 44 questions are few, one person wrote
+them, and correct passages that nobody marked count as wrong.
+
+With 15 of the questions (3 of each kind), `qwen3.5:4b`
+answered 10 of the 12 that have an answer and refused all 3 that have none. 19 of its
+23 citations point to a marked passage. The median time was 38 seconds per
+question. The answers are in `evaluation/results/answers.json`, to be read by a
+person: the automatic check only looks for expected words.
 
 ## Change the database schema
 

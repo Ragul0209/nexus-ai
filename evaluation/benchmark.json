@@ -1,0 +1,849 @@
+{
+  "commit": "365f9fb506fa1dfc58a9c03d5cf2ab7ef0a6fddd",
+  "files": [
+    "NEXUS_AI_PROJECT_BLUEPRINT.md",
+    "backend/app"
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "kind": "conceptual",
+      "question": "Why was one backend application chosen instead of many small services?",
+      "expected_answer": "It is easier to develop, debug, deploy and test for one developer.",
+      "key_facts": [
+        "eas"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Easier development for a solo developer."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "conceptual",
+      "question": "What is wrong with ordinary chatbots that this project wants to solve?",
+      "expected_answer": "They may hallucinate, do not know private projects and give no verifiable sources.",
+      "key_facts": [
+        "hallucinat"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "They may hallucinate information."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "conceptual",
+      "question": "Who is the product meant for?",
+      "expected_answer": "Developers, backend and AI/ML engineers, engineering students and technical teams.",
+      "key_facts": [
+        "engineer"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Engineering students."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "conceptual",
+      "question": "What should happen when the uploaded files do not contain the answer?",
+      "expected_answer": "It must say that there is not enough information instead of inventing an answer.",
+      "key_facts": [],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Abstain when sufficient evidence is unavailable."
+        },
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Unsupported questions receive an honest insufficient-evidence response."
+        },
+        {
+          "file": "app/llm/prompts.py",
+          "text": "2. If the passages do not contain the answer"
+        },
+        {
+          "file": "app/services/chat_service.py",
+          "text": "\"The documents in this workspace do not contain enough information \""
+        },
+        {
+          "file": "app/schemas/chat.py",
+          "text": "# False: the documents do not contain the answer"
+        },
+        {
+          "file": "app/llm/generator.py",
+          "text": "# False if the passages do not contain the answer"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "conceptual",
+      "question": "Why search both by meaning and by words?",
+      "expected_answer": "Meaning finds similar ideas, BM25 finds exact words; together they cover more.",
+      "key_facts": [
+        "bm25"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Combining them can improve retrieval coverage."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "conceptual",
+      "question": "Why can't the scores of the two search methods simply be summed?",
+      "expected_answer": "They have different scales.",
+      "key_facts": [
+        "scale"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Do not directly add raw vector similarity and BM25 scores"
+        },
+        {
+          "file": "app/retrieval/fusion.py",
+          "text": "Scores of different search methods cannot be added"
+        },
+        {
+          "file": "app/schemas/search.py",
+          "text": "score: float # never compare scores of different methods"
+        },
+        {
+          "file": "app/retrieval/results.py",
+          "text": "each search method has its own scale"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "conceptual",
+      "question": "How big should the pieces be that documents are cut into?",
+      "expected_answer": "About 400 to 600 tokens; the code uses at most 450.",
+      "key_facts": [],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Chunk size: approximately 400–600 tokens."
+        },
+        {
+          "file": "app/ingestion/chunker.py",
+          "text": "MAX_TOKENS = 450"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "conceptual",
+      "question": "Which database has the final say about document information?",
+      "expected_answer": "PostgreSQL.",
+      "key_facts": [
+        "postgres"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "PostgreSQL should remain the source of truth for document metadata."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "conceptual",
+      "question": "Which ideas were postponed until after the first version?",
+      "expected_answer": "For example GitHub integration, collaborative workspaces and query caching.",
+      "key_facts": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "2. Automatic repository synchronization."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "conceptual",
+      "question": "Which machine learning topics should be prepared for interviews?",
+      "expected_answer": "Embeddings, cosine similarity, BM25, RRF, reranking, chunking and evaluation.",
+      "key_facts": [
+        "embedding"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "- Bi-encoder versus cross-encoder."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "conceptual",
+      "question": "What is planned for the day about measuring quality?",
+      "expected_answer": "Create benchmark questions, implement the metrics and compare the methods.",
+      "key_facts": [
+        "benchmark"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "- Create benchmark questions."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "conceptual",
+      "question": "What is checked before a file is accepted?",
+      "expected_answer": "Extension, real content, size, empty files and corrupted documents.",
+      "key_facts": [
+        "size"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "- Actual file content where possible."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "conceptual",
+      "question": "What must be kept apart when the system helps with an error?",
+      "expected_answer": "Evidence from the project and possible causes.",
+      "key_facts": [
+        "evidence"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "- Evidence directly found in the project."
+        },
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "- Clearly distinguish confirmed evidence from hypotheses."
+        },
+        {
+          "file": "app/services/debug_service.py",
+          "text": "Facts and guesses are kept apart."
+        },
+        {
+          "file": "app/schemas/debug.py",
+          "text": "# Facts, read from the error and checked against the uploaded files."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "conceptual",
+      "question": "How can we judge whether answers stay true to their sources?",
+      "expected_answer": "With a defined method, such as samples reviewed by people.",
+      "key_facts": [
+        "human"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "Faithfulness and answer relevance need a defined assessment method"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "keyword",
+      "question": "bge-small-en-v1.5",
+      "expected_answer": "The embedding model.",
+      "key_facts": [
+        "embedding"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "`BAAI/bge-small-en-v1.5`"
+        },
+        {
+          "file": "app/ingestion/tokenizer.py",
+          "text": "MODEL_NAME = \"BAAI/bge-small-en-v1.5\""
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "keyword",
+      "question": "nexus_knowledge",
+      "expected_answer": "The name of the Qdrant collection.",
+      "key_facts": [
+        "collection"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "`nexus_knowledge`"
+        },
+        {
+          "file": "app/core/config.py",
+          "text": "QDRANT_COLLECTION: str = \"nexus_knowledge\""
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "keyword",
+      "question": "ms-marco-MiniLM-L-6-v2",
+      "expected_answer": "The reranking model.",
+      "key_facts": [
+        "rerank"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "`cross-encoder/ms-marco-MiniLM-L-6-v2`"
+        },
+        {
+          "file": "app/retrieval/reranker.py",
+          "text": "MODEL_NAME = \"cross-encoder/ms-marco-MiniLM-L-6-v2\""
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "keyword",
+      "question": "NDCG@K",
+      "expected_answer": "One of the evaluation metrics.",
+      "key_facts": [
+        "metric"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "- NDCG@K."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "keyword",
+      "question": "uploaded_by",
+      "expected_answer": "The user who uploaded a document.",
+      "key_facts": [
+        "user"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "| uploaded_by | User reference |"
+        },
+        {
+          "file": "app/models/document.py",
+          "text": "uploaded_by: Mapped[uuid.UUID]"
+        },
+        {
+          "file": "app/services/document_service.py",
+          "text": "uploaded_by=user_id"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "keyword",
+      "question": "reciprocal_rank column",
+      "expected_answer": "A column of the evaluations table.",
+      "key_facts": [
+        "evaluation"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "| reciprocal_rank | Reciprocal rank |"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "keyword",
+      "question": "ACCESS_TOKEN_EXPIRE_MINUTES",
+      "expected_answer": "How long a login token is valid: 60 minutes.",
+      "key_facts": [
+        "60"
+      ],
+      "evidence": [
+        {
+          "file": "app/core/config.py",
+          "text": "ACCESS_TOKEN_EXPIRE_MINUTES: int"
+        },
+        {
+          "file": "app/core/security.py",
+          "text": "settings.ACCESS_TOKEN_EXPIRE_MINUTES"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "kind": "keyword",
+      "question": "SPARE_MATCHES",
+      "expected_answer": "Ten extra matches requested from Qdrant.",
+      "key_facts": [
+        "10"
+      ],
+      "evidence": [
+        {
+          "file": "app/retrieval/dense.py",
+          "text": "SPARE_MATCHES = 10"
+        },
+        {
+          "file": "app/retrieval/dense.py",
+          "text": "limit + SPARE_MATCHES"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "kind": "keyword",
+      "question": "keep_version_id",
+      "expected_answer": "Keeps the vectors of one version when old ones are deleted.",
+      "key_facts": [
+        "version"
+      ],
+      "evidence": [
+        {
+          "file": "app/retrieval/vector_store.py",
+          "text": "keep_version_id: uuid.UUID | None = None"
+        },
+        {
+          "file": "app/services/indexing_service.py",
+          "text": "keep_version_id=version_id"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "kind": "keyword",
+      "question": "uq_workspaces_owner_id_name",
+      "expected_answer": "The rule that a user's workspace names are unique.",
+      "key_facts": [
+        "name"
+      ],
+      "evidence": [
+        {
+          "file": "app/services/workspace_service.py",
+          "text": "uq_workspaces_owner_id_name"
+        },
+        {
+          "file": "app/models/workspace.py",
+          "text": "UniqueConstraint(\"owner_id\", \"name\")"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "kind": "api",
+      "question": "Which endpoint uploads a file?",
+      "expected_answer": "POST /api/v1/documents/upload",
+      "key_facts": [
+        "/upload"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "POST `/api/v1/documents/upload`"
+        },
+        {
+          "file": "app/api/v1/documents.py",
+          "text": "\"/upload\", response_model=DocumentResponse"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "kind": "api",
+      "question": "Which API addresses return earlier conversations?",
+      "expected_answer": "GET /api/v1/conversations and /conversations/{conversation_id}",
+      "key_facts": [
+        "/conversations"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "GET `/api/v1/conversations`"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "kind": "api",
+      "question": "Which address is meant for analysing a database schema?",
+      "expected_answer": "POST /api/v1/engineering/analyse-schema",
+      "key_facts": [
+        "analyse-schema"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "POST `/api/v1/engineering/analyse-schema`"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "kind": "api",
+      "question": "How can I get my past searches through the API?",
+      "expected_answer": "GET /api/v1/search/history",
+      "key_facts": [
+        "/search/history"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "GET `/api/v1/search/history`"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "kind": "api",
+      "question": "Which route removes a workspace?",
+      "expected_answer": "DELETE /api/v1/workspaces/{workspace_id}",
+      "key_facts": [
+        "delete"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "DELETE `/api/v1/workspaces/{workspace_id}`"
+        },
+        {
+          "file": "app/api/v1/workspaces.py",
+          "text": "@router.delete(\"/{workspace_id}\""
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "kind": "api",
+      "question": "Which endpoint starts a benchmark?",
+      "expected_answer": "POST /api/v1/evaluation/run",
+      "key_facts": [
+        "/evaluation/run"
+      ],
+      "evidence": [
+        {
+          "file": "NEXUS_AI_PROJECT_BLUEPRINT.md",
+          "text": "POST `/api/v1/evaluation/run`"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "kind": "code",
+      "question": "How is a password checked when a user logs in?",
+      "expected_answer": "authenticate_user compares it with the stored Argon2 hash.",
+      "key_facts": [
+        "hash"
+      ],
+      "evidence": [
+        {
+          "file": "app/services/auth_service.py",
+          "text": "def authenticate_user("
+        },
+        {
+          "file": "app/core/security.py",
+          "text": "def verify_password("
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "kind": "code",
+      "question": "Where are access tokens created?",
+      "expected_answer": "create_access_token in app/core/security.py",
+      "key_facts": [
+        "create_access_token"
+      ],
+      "evidence": [
+        {
+          "file": "app/core/security.py",
+          "text": "def create_access_token("
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "kind": "code",
+      "question": "How does the code make sure that a workspace belongs to the user?",
+      "expected_answer": "get_owned_workspace returns 404 unless the owner matches.",
+      "key_facts": [
+        "get_owned_workspace"
+      ],
+      "evidence": [
+        {
+          "file": "app/core/dependencies.py",
+          "text": "def get_owned_workspace("
+        },
+        {
+          "file": "app/services/workspace_service.py",
+          "text": "def get_owned_workspace("
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "kind": "code",
+      "question": "How are uploaded files stored on disk?",
+      "expected_answer": "Under STORAGE_DIR/<workspace id>/<version id>, without the user's file name.",
+      "key_facts": [
+        "workspace"
+      ],
+      "evidence": [
+        {
+          "file": "app/services/file_storage.py",
+          "text": "def save_file("
+        },
+        {
+          "file": "app/services/file_storage.py",
+          "text": "Uploaded files on disk"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "kind": "code",
+      "question": "What does fuse_rankings do?",
+      "expected_answer": "It merges rankings with Reciprocal Rank Fusion.",
+      "key_facts": [
+        "rank"
+      ],
+      "evidence": [
+        {
+          "file": "app/retrieval/fusion.py",
+          "text": "def fuse_rankings"
+        },
+        {
+          "file": "app/retrieval/fusion.py",
+          "text": "merge several rankings into one."
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "kind": "code",
+      "question": "How does the app notice that the same file was uploaded twice?",
+      "expected_answer": "It compares SHA-256 checksums of current versions.",
+      "key_facts": [
+        "checksum"
+      ],
+      "evidence": [
+        {
+          "file": "app/services/document_service.py",
+          "text": "def _find_current_content("
+        },
+        {
+          "file": "app/services/document_service.py",
+          "text": "duplicate = _find_current_content("
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "kind": "code",
+      "question": "How is text taken out of a PDF?",
+      "expected_answer": "extract_pdf reads each page with PyMuPDF.",
+      "key_facts": [
+        "page"
+      ],
+      "evidence": [
+        {
+          "file": "app/ingestion/extractors/pdf_extractor.py",
+          "text": "def extract_pdf("
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "kind": "code",
+      "question": "What does the user see when Ollama is switched off?",
+      "expected_answer": "Ollama is not running. Start the Ollama app and try again",
+      "key_facts": [
+        "not running"
+      ],
+      "evidence": [
+        {
+          "file": "app/llm/ollama.py",
+          "text": "Ollama is not running."
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "kind": "code",
+      "question": "Which code removes text that several passages repeat?",
+      "expected_answer": "_without_overlap, used by assemble_passages.",
+      "key_facts": [
+        "overlap"
+      ],
+      "evidence": [
+        {
+          "file": "app/retrieval/context.py",
+          "text": "def _without_overlap("
+        },
+        {
+          "file": "app/retrieval/context.py",
+          "text": "def assemble_passages("
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "kind": "code",
+      "question": "How does the background indexing start?",
+      "expected_answer": "The app's lifespan calls start_worker, which starts a thread.",
+      "key_facts": [
+        "thread"
+      ],
+      "evidence": [
+        {
+          "file": "app/services/indexing_service.py",
+          "text": "def start_worker("
+        },
+        {
+          "file": "app/main.py",
+          "text": "worker = indexing_service.start_worker()"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "kind": "code",
+      "question": "How are the model's quotes verified?",
+      "expected_answer": "Each quote is searched for word for word in the passages.",
+      "key_facts": [
+        "passage"
+      ],
+      "evidence": [
+        {
+          "file": "app/llm/citations.py",
+          "text": "def find_citations("
+        },
+        {
+          "file": "app/llm/citations.py",
+          "text": "def _find("
+        },
+        {
+          "file": "app/llm/citations.py",
+          "text": "Where that text comes from is found by our own code"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "kind": "code",
+      "question": "How does keyword search give rare words more weight?",
+      "expected_answer": "With the inverse document frequency, called rarity.",
+      "key_facts": [
+        "rar"
+      ],
+      "evidence": [
+        {
+          "file": "app/retrieval/bm25.py",
+          "text": "rarity = math.log("
+        },
+        {
+          "file": "app/retrieval/bm25.py",
+          "text": "1. Rare words count more than common ones."
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "kind": "code",
+      "question": "What happens to a Python file with a syntax error?",
+      "expected_answer": "It is split like ordinary text.",
+      "key_facts": [
+        "text"
+      ],
+      "evidence": [
+        {
+          "file": "app/code_intelligence/python_splitter.py",
+          "text": "# a mistake in the code, or nested much too deeply"
+        },
+        {
+          "file": "app/ingestion/pipeline.py",
+          "text": "if chunks is None:"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "kind": "code",
+      "question": "How does the app avoid sending passwords back in error messages?",
+      "expected_answer": "The validation error handler removes the rejected input.",
+      "key_facts": [
+        "input"
+      ],
+      "evidence": [
+        {
+          "file": "app/main.py",
+          "text": "FastAPI normally repeats the rejected input"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "kind": "no_answer",
+      "question": "Which port does the Redis server use?",
+      "expected_answer": "The documents do not say this.",
+      "key_facts": [],
+      "evidence": []
+    },
+    {
+      "id": 46,
+      "kind": "no_answer",
+      "question": "How much does the hosting cost per month?",
+      "expected_answer": "The documents do not say this.",
+      "key_facts": [],
+      "evidence": []
+    },
+    {
+      "id": 47,
+      "kind": "no_answer",
+      "question": "Who is the chief executive of the company?",
+      "expected_answer": "The documents do not say this.",
+      "key_facts": [],
+      "evidence": []
+    },
+    {
+      "id": 48,
+      "kind": "no_answer",
+      "question": "Which payment provider handles subscriptions?",
+      "expected_answer": "The documents do not say this.",
+      "key_facts": [],
+      "evidence": []
+    },
+    {
+      "id": 49,
+      "kind": "no_answer",
+      "question": "In which AWS region is the system deployed?",
+      "expected_answer": "The documents do not say this.",
+      "key_facts": [],
+      "evidence": []
+    },
+    {
+      "id": 50,
+      "kind": "no_answer",
+      "question": "Which mobile phones does the app support?",
+      "expected_answer": "The documents do not say this.",
+      "key_facts": [],
+      "evidence": []
+    }
+  ]
+}

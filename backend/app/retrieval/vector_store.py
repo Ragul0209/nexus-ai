@@ -101,6 +101,13 @@ def delete_workspace_vectors(workspace_id: uuid.UUID) -> None:
     _delete(_where("workspace_id", workspace_id))
 
 
+def delete_collection(name: str) -> None:
+    """Delete all vectors of all workspaces in it. Only for benchmark runs."""
+    with _qdrant_errors():
+        _client().delete_collection(name)
+    _prepare_collection.cache_clear()  # it must be created again before use
+
+
 def _delete(selection: models.Filter) -> None:
     with _qdrant_errors():
         _client().delete(

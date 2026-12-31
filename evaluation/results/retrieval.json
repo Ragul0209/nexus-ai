@@ -1,0 +1,1128 @@
+{
+  "created_at": "2026-12-31T16:49:25.475561Z",
+  "commit": "365f9fb506fa1dfc58a9c03d5cf2ab7ef0a6fddd",
+  "documents": 59,
+  "chunks": 280,
+  "methods": [
+    {
+      "method": "dense",
+      "overall": {
+        "questions": 44,
+        "first_is_correct": 0.4318181818181818,
+        "found_in_top_5": 0.7045454545454546,
+        "recall_at_5": 0.571969696969697,
+        "precision_at_5": 0.2090909090909091,
+        "mrr_at_10": 0.5458874458874459,
+        "ndcg_at_10": 0.5221248594045939,
+        "found_in_chat_text": 0.7045454545454546,
+        "median_ms": 35.282799988635816
+      },
+      "by_kind": {
+        "conceptual": {
+          "questions": 14,
+          "first_is_correct": 0.2857142857142857,
+          "found_in_top_5": 0.6428571428571429,
+          "recall_at_5": 0.4880952380952381,
+          "precision_at_5": 0.18571428571428572,
+          "mrr_at_10": 0.4095238095238095,
+          "ndcg_at_10": 0.4315718689522392,
+          "found_in_chat_text": 0.6428571428571429,
+          "median_ms": 39.595849986653775
+        },
+        "keyword": {
+          "questions": 10,
+          "first_is_correct": 0.4,
+          "found_in_top_5": 0.6,
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.22,
+          "mrr_at_10": 0.4976190476190476,
+          "ndcg_at_10": 0.46045264746233344,
+          "found_in_chat_text": 0.6,
+          "median_ms": 36.429850006243214
+        },
+        "api": {
+          "questions": 6,
+          "first_is_correct": 0.3333333333333333,
+          "found_in_top_5": 0.6666666666666666,
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.16666666666666669,
+          "mrr_at_10": 0.4583333333333333,
+          "ndcg_at_10": 0.3801702439346913,
+          "found_in_chat_text": 0.5,
+          "median_ms": 29.215150003437884
+        },
+        "code": {
+          "questions": 14,
+          "first_is_correct": 0.6428571428571429,
+          "found_in_top_5": 0.8571428571428571,
+          "recall_at_5": 0.7380952380952381,
+          "precision_at_5": 0.24285714285714288,
+          "mrr_at_10": 0.7542517006802721,
+          "ndcg_at_10": 0.7175671221599499,
+          "found_in_chat_text": 0.9285714285714286,
+          "median_ms": 33.79094997944776
+        }
+      }
+    },
+    {
+      "method": "keyword",
+      "overall": {
+        "questions": 44,
+        "first_is_correct": 0.45454545454545453,
+        "found_in_top_5": 0.6590909090909091,
+        "recall_at_5": 0.5303030303030303,
+        "precision_at_5": 0.2272727272727273,
+        "mrr_at_10": 0.5365530303030303,
+        "ndcg_at_10": 0.5153387304366854,
+        "found_in_chat_text": 0.6363636363636364,
+        "median_ms": 3.2471500016981736
+      },
+      "by_kind": {
+        "conceptual": {
+          "questions": 14,
+          "first_is_correct": 0.14285714285714285,
+          "found_in_top_5": 0.5,
+          "recall_at_5": 0.36904761904761907,
+          "precision_at_5": 0.18571428571428572,
+          "mrr_at_10": 0.2791666666666667,
+          "ndcg_at_10": 0.3140458913690917,
+          "found_in_chat_text": 0.42857142857142855,
+          "median_ms": 3.8700500008417293
+        },
+        "keyword": {
+          "questions": 10,
+          "first_is_correct": 1.0,
+          "found_in_top_5": 1.0,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.44,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9866623218674162,
+          "found_in_chat_text": 1.0,
+          "median_ms": 3.2786999945528805
+        },
+        "api": {
+          "questions": 6,
+          "first_is_correct": 0.16666666666666666,
+          "found_in_top_5": 0.3333333333333333,
+          "recall_at_5": 0.3333333333333333,
+          "precision_at_5": 0.1,
+          "mrr_at_10": 0.25,
+          "ndcg_at_10": 0.3093678645180037,
+          "found_in_chat_text": 0.3333333333333333,
+          "median_ms": 4.2313499870942906
+        },
+        "code": {
+          "questions": 14,
+          "first_is_correct": 0.5,
+          "found_in_top_5": 0.7142857142857143,
+          "recall_at_5": 0.44047619047619047,
+          "precision_at_5": 0.17142857142857143,
+          "mrr_at_10": 0.5857142857142857,
+          "ndcg_at_10": 0.46824508959033495,
+          "found_in_chat_text": 0.7142857142857143,
+          "median_ms": 2.439650008454919
+        }
+      }
+    },
+    {
+      "method": "hybrid",
+      "overall": {
+        "questions": 44,
+        "first_is_correct": 0.45454545454545453,
+        "found_in_top_5": 0.7727272727272727,
+        "recall_at_5": 0.5946969696969697,
+        "precision_at_5": 0.23181818181818184,
+        "mrr_at_10": 0.5873917748917749,
+        "ndcg_at_10": 0.5834453882905045,
+        "found_in_chat_text": 0.75,
+        "median_ms": 39.22949999105185
+      },
+      "by_kind": {
+        "conceptual": {
+          "questions": 14,
+          "first_is_correct": 0.2857142857142857,
+          "found_in_top_5": 0.6428571428571429,
+          "recall_at_5": 0.4642857142857143,
+          "precision_at_5": 0.2,
+          "mrr_at_10": 0.4328231292517007,
+          "ndcg_at_10": 0.46756066093014537,
+          "found_in_chat_text": 0.5714285714285714,
+          "median_ms": 37.83615000429563
+        },
+        "keyword": {
+          "questions": 10,
+          "first_is_correct": 0.7,
+          "found_in_top_5": 0.9,
+          "recall_at_5": 0.7,
+          "precision_at_5": 0.32,
+          "mrr_at_10": 0.7976190476190477,
+          "ndcg_at_10": 0.7852649236699352,
+          "found_in_chat_text": 0.9,
+          "median_ms": 41.05225000239443
+        },
+        "api": {
+          "questions": 6,
+          "first_is_correct": 0.16666666666666666,
+          "found_in_top_5": 0.5,
+          "recall_at_5": 0.4166666666666667,
+          "precision_at_5": 0.13333333333333333,
+          "mrr_at_10": 0.31547619047619047,
+          "ndcg_at_10": 0.34989671228875574,
+          "found_in_chat_text": 0.5,
+          "median_ms": 35.840900003677234
+        },
+        "code": {
+          "questions": 14,
+          "first_is_correct": 0.5714285714285714,
+          "found_in_top_5": 0.9285714285714286,
+          "recall_at_5": 0.7261904761904762,
+          "precision_at_5": 0.24285714285714288,
+          "mrr_at_10": 0.7083333333333334,
+          "ndcg_at_10": 0.6552655943805914,
+          "found_in_chat_text": 0.9285714285714286,
+          "median_ms": 39.51789998973254
+        }
+      }
+    },
+    {
+      "method": "reranked",
+      "overall": {
+        "questions": 44,
+        "first_is_correct": 0.5454545454545454,
+        "found_in_top_5": 0.8181818181818182,
+        "recall_at_5": 0.7215909090909091,
+        "precision_at_5": 0.2772727272727273,
+        "mrr_at_10": 0.654229797979798,
+        "ndcg_at_10": 0.6464602422939563,
+        "found_in_chat_text": 0.8181818181818182,
+        "median_ms": 1029.4850500067696
+      },
+      "by_kind": {
+        "conceptual": {
+          "questions": 14,
+          "first_is_correct": 0.35714285714285715,
+          "found_in_top_5": 0.6428571428571429,
+          "recall_at_5": 0.5595238095238095,
+          "precision_at_5": 0.2285714285714286,
+          "mrr_at_10": 0.45674603174603173,
+          "ndcg_at_10": 0.47877453246538393,
+          "found_in_chat_text": 0.6428571428571429,
+          "median_ms": 1097.8623499977402
+        },
+        "keyword": {
+          "questions": 10,
+          "first_is_correct": 0.8,
+          "found_in_top_5": 1.0,
+          "recall_at_5": 0.975,
+          "precision_at_5": 0.42000000000000004,
+          "mrr_at_10": 0.8833333333333333,
+          "ndcg_at_10": 0.8681164371700745,
+          "found_in_chat_text": 1.0,
+          "median_ms": 995.8250500058057
+        },
+        "api": {
+          "questions": 6,
+          "first_is_correct": 0.5,
+          "found_in_top_5": 0.6666666666666666,
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.16666666666666669,
+          "mrr_at_10": 0.6,
+          "ndcg_at_10": 0.5481774710529813,
+          "found_in_chat_text": 0.6666666666666666,
+          "median_ms": 1138.3646500034956
+        },
+        "code": {
+          "questions": 14,
+          "first_is_correct": 0.5714285714285714,
+          "found_in_top_5": 0.9285714285714286,
+          "recall_at_5": 0.7976190476190477,
+          "precision_at_5": 0.27142857142857146,
+          "mrr_at_10": 0.7113095238095238,
+          "ndcg_at_10": 0.6979412863142905,
+          "found_in_chat_text": 0.9285714285714286,
+          "median_ms": 955.1140499970643
+        }
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "question": "Why was one backend application chosen instead of many small services?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          2
+        ],
+        "keyword": [
+          3,
+          9
+        ],
+        "hybrid": [
+          1,
+          3
+        ],
+        "reranked": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "question": "What is wrong with ordinary chatbots that this project wants to solve?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [
+          4
+        ],
+        "hybrid": [
+          1
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "question": "Who is the product meant for?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [],
+        "hybrid": [],
+        "reranked": []
+      }
+    },
+    {
+      "id": 4,
+      "question": "What should happen when the uploaded files do not contain the answer?",
+      "correct_chunks": 6,
+      "ranks": {
+        "dense": [
+          2,
+          3,
+          9,
+          10
+        ],
+        "keyword": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "hybrid": [
+          1,
+          2,
+          3,
+          10
+        ],
+        "reranked": [
+          1,
+          2,
+          6,
+          9
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "question": "Why search both by meaning and by words?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          5
+        ],
+        "keyword": [],
+        "hybrid": [
+          7
+        ],
+        "reranked": [
+          5
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "question": "Why can't the scores of the two search methods simply be summed?",
+      "correct_chunks": 4,
+      "ranks": {
+        "dense": [
+          1,
+          2,
+          7
+        ],
+        "keyword": [
+          1,
+          2,
+          7
+        ],
+        "hybrid": [
+          1,
+          2,
+          7,
+          9
+        ],
+        "reranked": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "question": "How big should the pieces be that documents are cut into?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [],
+        "keyword": [
+          3,
+          4
+        ],
+        "hybrid": [
+          3,
+          9
+        ],
+        "reranked": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "question": "Which database has the final say about document information?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [],
+        "hybrid": [],
+        "reranked": []
+      }
+    },
+    {
+      "id": 9,
+      "question": "Which ideas were postponed until after the first version?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [],
+        "hybrid": [],
+        "reranked": []
+      }
+    },
+    {
+      "id": 10,
+      "question": "Which machine learning topics should be prepared for interviews?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [
+          8
+        ],
+        "hybrid": [
+          2
+        ],
+        "reranked": [
+          4
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "question": "What is planned for the day about measuring quality?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [
+          5
+        ],
+        "hybrid": [
+          3
+        ],
+        "reranked": [
+          3
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "question": "What is checked before a file is accepted?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          5
+        ],
+        "keyword": [],
+        "hybrid": [],
+        "reranked": [
+          6
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "question": "What must be kept apart when the system helps with an error?",
+      "correct_chunks": 4,
+      "ranks": {
+        "dense": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "keyword": [
+          2,
+          3
+        ],
+        "hybrid": [
+          2,
+          3,
+          7
+        ],
+        "reranked": [
+          1,
+          4,
+          7
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "question": "How can we judge whether answers stay true to their sources?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          2
+        ],
+        "keyword": [
+          6
+        ],
+        "hybrid": [
+          4,
+          6
+        ],
+        "reranked": [
+          9
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "question": "bge-small-en-v1.5",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          3,
+          5
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          2
+        ],
+        "reranked": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "question": "nexus_knowledge",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          7,
+          9
+        ],
+        "keyword": [
+          1,
+          3
+        ],
+        "hybrid": [
+          3,
+          6
+        ],
+        "reranked": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "question": "ms-marco-MiniLM-L-6-v2",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          2,
+          7
+        ],
+        "reranked": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "question": "NDCG@K",
+      "correct_chunks": 3,
+      "ranks": {
+        "dense": [
+          1,
+          3,
+          5
+        ],
+        "keyword": [
+          1,
+          2,
+          5
+        ],
+        "hybrid": [
+          1,
+          2,
+          3
+        ],
+        "reranked": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "question": "uploaded_by",
+      "correct_chunks": 4,
+      "ranks": {
+        "dense": [
+          6
+        ],
+        "keyword": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "hybrid": [
+          1,
+          3
+        ],
+        "reranked": [
+          1,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "question": "reciprocal_rank column",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [
+          1
+        ],
+        "hybrid": [
+          7
+        ],
+        "reranked": [
+          2
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "question": "ACCESS_TOKEN_EXPIRE_MINUTES",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          4
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          2
+        ],
+        "reranked": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "question": "SPARE_MATCHES",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          2
+        ],
+        "reranked": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "question": "keep_version_id",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          3
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          7
+        ],
+        "reranked": [
+          1,
+          5
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "question": "uq_workspaces_owner_id_name",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          5
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          2
+        ],
+        "reranked": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "question": "Which endpoint uploads a file?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          2
+        ],
+        "keyword": [],
+        "hybrid": [
+          7
+        ],
+        "reranked": [
+          2
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "question": "Which API addresses return earlier conversations?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          5
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          2
+        ],
+        "reranked": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "question": "Which address is meant for analysing a database schema?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [],
+        "hybrid": [],
+        "reranked": []
+      }
+    },
+    {
+      "id": 28,
+      "question": "How can I get my past searches through the API?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          4
+        ],
+        "keyword": [
+          3
+        ],
+        "hybrid": [
+          2
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "question": "Which route removes a workspace?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [],
+        "hybrid": [
+          4
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "question": "Which endpoint starts a benchmark?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [],
+        "keyword": [
+          6
+        ],
+        "hybrid": [],
+        "reranked": [
+          10
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "question": "How is a password checked when a user logs in?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          5
+        ],
+        "keyword": [
+          3
+        ],
+        "hybrid": [
+          2
+        ],
+        "reranked": [
+          4,
+          6
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "question": "Where are access tokens created?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [],
+        "hybrid": [
+          2
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    },
+    {
+      "id": 33,
+      "question": "How does the code make sure that a workspace belongs to the user?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          2
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          2
+        ],
+        "reranked": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": 34,
+      "question": "How are uploaded files stored on disk?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          3
+        ],
+        "keyword": [
+          1
+        ],
+        "hybrid": [
+          1,
+          8
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "question": "What does fuse_rankings do?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          2
+        ],
+        "keyword": [
+          1,
+          8
+        ],
+        "hybrid": [
+          1,
+          3
+        ],
+        "reranked": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": 36,
+      "question": "How does the app notice that the same file was uploaded twice?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          7
+        ],
+        "keyword": [],
+        "hybrid": [],
+        "reranked": [
+          8
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "question": "How is text taken out of a PDF?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [
+          2
+        ],
+        "hybrid": [
+          1
+        ],
+        "reranked": [
+          2
+        ]
+      }
+    },
+    {
+      "id": 38,
+      "question": "What does the user see when Ollama is switched off?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          4
+        ],
+        "keyword": [
+          6
+        ],
+        "hybrid": [
+          4
+        ],
+        "reranked": [
+          3
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "question": "Which code removes text that several passages repeat?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          2,
+          5
+        ],
+        "keyword": [
+          1
+        ],
+        "hybrid": [
+          1
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    },
+    {
+      "id": 40,
+      "question": "How does the background indexing start?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          2
+        ],
+        "keyword": [
+          1
+        ],
+        "hybrid": [
+          3,
+          5
+        ],
+        "reranked": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": 41,
+      "question": "How are the model's quotes verified?",
+      "correct_chunks": 3,
+      "ranks": {
+        "dense": [
+          1,
+          10
+        ],
+        "keyword": [
+          1,
+          2
+        ],
+        "hybrid": [
+          1,
+          3
+        ],
+        "reranked": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "question": "How does keyword search give rare words more weight?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          1,
+          8
+        ],
+        "keyword": [
+          1
+        ],
+        "hybrid": [
+          1
+        ],
+        "reranked": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": 43,
+      "question": "What happens to a Python file with a syntax error?",
+      "correct_chunks": 2,
+      "ranks": {
+        "dense": [
+          6
+        ],
+        "keyword": [
+          5
+        ],
+        "hybrid": [
+          3,
+          6
+        ],
+        "reranked": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": 44,
+      "question": "How does the app avoid sending passwords back in error messages?",
+      "correct_chunks": 1,
+      "ranks": {
+        "dense": [
+          1
+        ],
+        "keyword": [],
+        "hybrid": [
+          1
+        ],
+        "reranked": [
+          1
+        ]
+      }
+    }
+  ]
+}

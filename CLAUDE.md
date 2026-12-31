@@ -724,7 +724,9 @@ Phase 14: app/code_intelligence/python_splitter.py uses ast to split Python file
 
 Phase 15: POST /api/v1/engineering/debug (app/services/debug_service.py). app/code_intelligence/traceback_parser.py reads the error type, message and places from a Python traceback; the places are checked against the uploaded files and are facts. The language model then suggests causes, steps and missing information. A cause is "supported" only if one of its quotes is found in the passages; otherwise it is marked as a guess. No cause is ever called proven, and nothing is executed. Verified with qwen3.5:4b on three sample errors (48 and 67 seconds, and 16 for a refusal).
 
-Not started: Phase 16 (evaluation engine) and everything after it. Conversations are not saved yet.
+Phase 16: app/evaluation measures the search methods and the answers with the 50 questions in evaluation/benchmark.json (run `python -m app.evaluation.runner`, see README). Questions store the text that proves the answer, not chunk IDs, and the searched files come from a fixed commit. Results are JSON files in evaluation/results instead of the blueprint's evaluations table, and GET /api/v1/evaluation/results shows them; there is no endpoint to start a run. On 44 questions, recall@5 was 0.57 dense, 0.53 keyword, 0.59 hybrid and 0.72 reranked; reranking was better than hybrid on 13, equal on 26 and worse on 5, and takes 1 second instead of 0.04. So /search keeps hybrid as default and /chat keeps reranked. With qwen3.5:4b, 10 of 12 answerable questions were answered and 3 of 3 unanswerable ones refused. Do not change the benchmark to make results look better.
+
+Not started: Phase 17 (React frontend) and everything after it. Conversations are not saved yet.
 
 Inspect the existing source files and verify functionality before proceeding.
 
