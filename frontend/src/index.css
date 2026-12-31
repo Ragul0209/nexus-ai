@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Names say what a color is for. Dark mode only changes the values. */
+@theme {
+  --color-page: #f5f6f4;
+  --color-panel: #ffffff;
+  --color-line: #d9ddd7;
+  --color-ink: #1b211d;
+  --color-muted: #5b655e;
+  --color-accent: #0b6b57;
+  --color-accent-strong: #08503f;
+  --color-on-accent: #ffffff;
+  --color-danger: #a92a22;
+  --color-danger-soft: #fbeae8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #121614;
+    --color-panel: #1b211e;
+    --color-line: #323b36;
+    --color-ink: #e7ece8;
+    --color-muted: #9ba8a0;
+    --color-accent: #57c7a8;
+    --color-accent-strong: #7ddabf;
+    --color-on-accent: #0c1a15;
+    --color-danger: #f0948b;
+    --color-danger-soft: #3a1f1d;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

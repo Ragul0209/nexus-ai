@@ -106,6 +106,25 @@ An upload is answered immediately and indexed in the background. The status of
 its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or
 to `failed`. Run only one server process, because each one starts an indexer.
 
+## Run the frontend
+
+Requires Node.js 22.12 or newer. The backend must be running on port 8000. In a
+second terminal:
+
+```powershell
+cd frontend
+npm install     # only the first time, or after package.json changed
+npm run dev
+```
+
+Then open http://localhost:5173. So far it has registration, login and workspaces.
+
+- `npm test` runs the tests, without a backend.
+- `npm run build` checks the types and makes the files for production in `dist/`.
+  They need a web server that passes `/api` on to the backend.
+
+The login token is kept in the browser's `sessionStorage` until the tab is closed.
+
 ## Benchmark
 
 `evaluation/benchmark.json` has 50 questions about this project's blueprint and

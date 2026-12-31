@@ -736,7 +736,9 @@ Explain code: POST /api/v1/engineering/explain-code (app/services/explain_servic
 
 Analyse schema: POST /api/v1/engineering/analyse-schema (app/services/schema_service.py). app/code_intelligence/schema_parser.py reads the SQL with sqlglot (PostgreSQL, MySQL, SQLite) and schema_checks.py finds relationships and problems with fixed rules. The language model only describes the tables; if it is off, the facts are still returned. Nothing is executed, saved or logged. Checked on a pg_dump of our own database: all 10 tables and 11 foreign keys were found.
 
-Not built yet: Phase 17 (React frontend) and Phase 18.
+Phase 17, step 1: frontend/ has registration, login and workspaces (React, TypeScript, Vite, Tailwind, React Router 7, TanStack Query, Axios). React Router 8 needs a newer Node than the developer has. Pages use hooks, hooks use src/services, and only src/services/api.ts talks to Axios: it adds the token and ends the session on a 401. Vite passes /api on to port 8000, so the backend has no CORS rules. The token is in sessionStorage, so never insert text from documents or the model as HTML. Tests (npm test) replace only the network.
+
+Not built yet: Phase 17 step 2 (documents), step 3 (chat, search and history), step 4 (engineering tools, benchmark results, dashboard), and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 

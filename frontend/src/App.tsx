@@ -1,0 +1,41 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import axios from "axios";
+import { useState } from "react";
+import { Route, Routes } from "react-router";
+
+import { ProtectedLayout } from "./components/ProtectedLayout";
+import { AuthProvider } from "./context/AuthContext";
+import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { WorkspacesPage } from "./pages/WorkspacesPage";
+
+function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        // Trying again helps if the server is busy, but not if it said no.
+        retry: (count, error) =>
+          count < 1 && !(axios.isAxiosError(error) && (error.response?.status ?? 500) < 500),
+      },
+    },
+  });
+}
+
+export function App() {
+  const [client] = useState(createQueryClient);
+  return (
+    <QueryClientProvider client={client}>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route element={<ProtectedLayout />}>
+            <Route path="/" element={<WorkspacesPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
