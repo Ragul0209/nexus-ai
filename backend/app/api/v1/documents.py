@@ -28,7 +28,9 @@ def upload_document(
     current_user: CurrentUser,
     file: UploadFile,
     db: DbSession,
+    folder: Annotated[str, Query(max_length=255)] = "",
 ) -> Document:
+    """folder: where the file is in its project, for example "app/services"."""
     # Read one byte more than allowed: enough to know that it is too large.
     data = file.file.read(settings.MAX_UPLOAD_BYTES + 1)
     if len(data) > settings.MAX_UPLOAD_BYTES:
@@ -38,7 +40,7 @@ def upload_document(
         )
     try:
         return document_service.upload_document(
-            db, workspace.id, current_user.id, file.filename or "", data
+            db, workspace.id, current_user.id, file.filename or "", data, folder
         )
     except UnsupportedFileTypeError as error:
         raise HTTPException(
@@ -50,7 +52,7 @@ def upload_document(
         ) from None
     except document_service.InvalidFileNameError:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, "The file name is not valid"
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "The file or folder name is not valid"
         ) from None
     except document_service.DuplicateContentError as error:
         raise HTTPException(

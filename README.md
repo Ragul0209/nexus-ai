@@ -52,7 +52,7 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/auth/me` | The logged-in user (needs a token) |
 | `POST`, `GET /api/v1/workspaces` | Create a workspace, or list your own |
 | `GET`, `DELETE /api/v1/workspaces/{id}` | View or delete one of your own |
-| `POST /api/v1/documents/upload?workspace_id=...` | Upload a PDF, DOCX, TXT, MD or PY file (max 20 MB) |
+| `POST /api/v1/documents/upload?workspace_id=...` | Upload a PDF, DOCX, TXT, MD or PY file (max 20 MB). For code projects, add `&folder=app/services` |
 | `GET /api/v1/documents?workspace_id=...` | List a workspace's documents |
 | `GET`, `DELETE /api/v1/documents/{id}` | View or delete a document |
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
@@ -68,9 +68,13 @@ ollama pull qwen3.5:4b
 ```
 
 With `LLM_PROVIDER=gemini` and a `GEMINI_API_KEY` in `.env`, `/chat` instead
-**sends the question and up to three passages to Google**. On Google's free tier
+**sends the question and the best passages (up to 10) to Google**. On Google's free tier
 people may read them, so never use private documents with it. The app never
 switches from Ollama to Gemini by itself.
+
+Python files are split into functions, classes and methods, and search results
+and citations name them. The code is only read, never run. A file with a syntax
+error is split like ordinary text.
 
 An upload is answered immediately and indexed in the background. The status of
 its newest version goes from `chunked` (waiting) to `indexing` to `indexed`, or

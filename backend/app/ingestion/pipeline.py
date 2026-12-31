@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import PurePath
 
+from app.code_intelligence.python_splitter import chunk_python
 from app.ingestion.chunker import TextChunk, chunk_sections
 from app.ingestion.cleaner import clean_extracted_text
 from app.ingestion.extractors import ExtractionError, Section, extract
@@ -21,14 +22,18 @@ class ProcessedFile:
 def process_file(file_name: str, data: bytes) -> ProcessedFile:
     """Raise ExtractionError if the file cannot be used."""
     sections = extract(file_name, data)
-    keep_lines = PurePath(file_name).suffix.lower() not in FORMATS_WITHOUT_LINES
+    suffix = PurePath(file_name).suffix.lower()
+    keep_lines = suffix not in FORMATS_WITHOUT_LINES
     if not keep_lines:
         sections = [
             Section(clean_extracted_text(section.text), section.page_number)
             for section in sections
         ]
 
-    chunks = chunk_sections(sections, keep_lines=keep_lines)
+    # A Python file is one section. Split it by functions and classes if possible.
+    chunks = chunk_python(sections[0].text) if suffix == ".py" else None
+    if chunks is None:
+        chunks = chunk_sections(sections, keep_lines=keep_lines)
     if not chunks:
         raise ExtractionError("No readable text was found.")
 

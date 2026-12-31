@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
+from app.ingestion.chunker import MAX_TOKENS
 from app.llm import generator
 from app.llm.citations import Citation, find_citations
 from app.llm.prompts import ANSWER_INSTRUCTIONS, build_prompt
@@ -16,9 +17,10 @@ from app.retrieval.results import RetrievedChunk
 
 logger = logging.getLogger(__name__)
 
-# On a laptop the model spends most of its time reading, about 9 seconds per
-# passage. Reranking takes under 2 seconds and makes three passages enough.
-PASSAGE_COUNT = 3
+# On a laptop the model spends most of its time reading. This much text is three
+# full chunks, or more of them if they are small, such as short functions.
+MAX_PASSAGE_TOKENS = 3 * MAX_TOKENS
+MAX_PASSAGES = 10
 NOT_ENOUGH_INFORMATION = (
     "The documents in this workspace do not contain enough information "
     "to answer this question."
@@ -38,7 +40,7 @@ def answer_question(db: Session, workspace_id: uuid.UUID, question: str) -> Chat
     """Callers must check first that the user owns the workspace."""
     not_answered = ChatAnswer(False, NOT_ENOUGH_INFORMATION, [], [])
     passages = assemble_passages(
-        search_reranked(db, workspace_id, question, PASSAGE_COUNT)
+        search_reranked(db, workspace_id, question, MAX_PASSAGES), MAX_PASSAGE_TOKENS
     )
     if not passages:
         return not_answered

@@ -2,29 +2,28 @@ import uuid
 
 import pytest
 
-from app.ingestion.chunker import MAX_TOKENS
 from app.llm.citations import find_citations
 from app.llm.ollama import CONTEXT_TOKENS, MAX_ANSWER_TOKENS
 from app.models import Chunk
 from app.retrieval.context import assemble_passages
 from app.retrieval.results import RetrievedChunk
-from app.services.chat_service import PASSAGE_COUNT
+from app.services.chat_service import MAX_PASSAGE_TOKENS
 
 DOCUMENT = uuid.uuid4()
 SHARED = "This sentence is in both chunks because neighbours overlap."
 
 
 def result(text, file_name="a.md", document_id=DOCUMENT, **place):
-    chunk = Chunk(id=uuid.uuid4(), document_id=document_id, content=text, **place)
+    chunk = Chunk(id=uuid.uuid4(), document_id=document_id, content=text, token_count=10, **place)
     return RetrievedChunk(chunk, file_name, 1.0)
 
 
 def cite(quotes, *results):
-    return find_citations(quotes, assemble_passages(results))
+    return find_citations(quotes, assemble_passages(results, 1000))
 
 
 def texts(*results):
-    return [passage.text for passage in assemble_passages(results)]
+    return [passage.text for passage in assemble_passages(results, 1000)]
 
 
 def test_exact_lines_of_a_quote():
@@ -54,6 +53,19 @@ def test_pdf_quote_has_a_page_but_no_lines():
 )
 def test_invented_or_useless_quotes_are_dropped(quote):
     assert cite([quote], result("the Passwords are hashed with Argon2")) == []
+
+
+def test_quotation_marks_added_by_the_model_are_ignored():
+    chunk = result('Names come from our IDs. x = "a value", "b value"')
+    for quote, expected in [
+        ('"Names come from our IDs."', ["Names come from our IDs."]),
+        ('"come from our", "names COME"', ["come from our", "Names come"]),
+        ('"come from our", "an invented part"', ["come from our"]),
+        ('"come from our",', ["come from our"]),
+        ('"an invented part"', []),
+        ('"a value", "b value"', ['"a value", "b value"']),  # really in the text
+    ]:
+        assert [c.quote for c in cite([quote], chunk)] == expected
 
 
 def test_special_characters_are_ordinary_text():
@@ -89,9 +101,15 @@ def test_only_real_repetitions_are_removed():
     assert texts(*copies) == ["same"]
 
 
+def test_passages_stop_at_the_token_limit():
+    results = [result(name) for name in ("aa", "bb", "cc")]  # 10 tokens each
+    assert [p.text for p in assemble_passages(results, 20)] == ["aa", "bb"]
+    assert [p.text for p in assemble_passages(results, 19)] == ["aa"]
+
+
 def test_the_longest_possible_prompt_fits():
     """Doubled, because JSON escapes quotes and the model splits words its own way."""
     longest_question = 1000  # at worst one token per character
-    rules = 500
-    needed = 2 * PASSAGE_COUNT * MAX_TOKENS + longest_question + rules
+    rules = 500 + 10 * 50  # and the names around 10 passages
+    needed = 2 * MAX_PASSAGE_TOKENS + longest_question + rules
     assert needed + MAX_ANSWER_TOKENS <= CONTEXT_TOKENS

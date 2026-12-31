@@ -14,6 +14,9 @@ from app.retrieval.results import RetrievedChunk
 # A quote like "the" is found everywhere and proves nothing.
 MIN_QUOTE_LENGTH = 8
 
+# Some models put several quotes into one text: first one", "second one
+_BETWEEN_QUOTES = re.compile(r'"\s*,\s*"')
+
 
 @dataclass(frozen=True)
 class Citation:
@@ -26,12 +29,18 @@ class Citation:
 def find_citations(
     quotes: Sequence[str], passages: Sequence[Passage]
 ) -> list[Citation]:
-    """One citation per quote that really is in a passage; the rest is dropped."""
+    """Citations for the quotes that really are in a passage; the rest is dropped."""
     citations: list[Citation] = []
     for quote in quotes:
-        citation = _find(quote, passages)
-        if citation is not None and citation not in citations:
-            citations.append(citation)
+        found = [_find(quote, passages)]
+        if found == [None]:
+            # Perhaps the model added quotation marks around the text. Without
+            # them, every word must still be in the passage.
+            parts = _BETWEEN_QUOTES.split(quote.strip(' \n",'))
+            found = [_find(part, passages) for part in parts]
+        for citation in found:
+            if citation is not None and citation not in citations:
+                citations.append(citation)
     return citations
 
 

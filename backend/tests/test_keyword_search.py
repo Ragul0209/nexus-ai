@@ -115,7 +115,7 @@ def test_exact_names_are_found_without_qdrant_or_the_model(
         [result] = find(api, alice, workspace_id, question).json()["results"]
         assert result["file_name"] == "auth.py"
         assert result["document_id"] == document["id"]
-        assert (result["start_line"], result["score"] > 0) == (1, True)
+        assert (result["start_line"], result["score"] > 0) == (3, True)
 
 
 def test_only_your_own_workspace_is_searched(api, alice, bob, workspace_id):

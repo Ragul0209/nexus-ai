@@ -34,6 +34,7 @@ class SearchResult(BaseModel):
     page_number: int | None  # PDF only
     start_line: int | None  # TXT, Markdown and Python only
     end_line: int | None
+    symbol: str | None  # function, class or method; Python only
     content: str
     chunk_id: uuid.UUID
     document_id: uuid.UUID
@@ -49,6 +50,7 @@ class SearchResult(BaseModel):
             page_number=item.chunk.page_number,
             start_line=item.chunk.start_line,
             end_line=item.chunk.end_line,
+            symbol=item.chunk.symbol,
             content=item.chunk.content,
             chunk_id=item.chunk.id,
             document_id=item.chunk.document_id,

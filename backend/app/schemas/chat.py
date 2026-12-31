@@ -20,6 +20,7 @@ class CitationResponse(BaseModel):
     page_number: int | None  # PDF only
     start_line: int | None  # of the quote; TXT, Markdown and Python only
     end_line: int | None
+    symbol: str | None  # function, class or method; Python only
     quote: str
     document_id: uuid.UUID
     chunk_id: uuid.UUID
@@ -33,6 +34,7 @@ class CitationResponse(BaseModel):
             page_number=chunk.page_number,
             start_line=citation.start_line,
             end_line=citation.end_line,
+            symbol=chunk.symbol,
             quote=citation.quote,
             document_id=chunk.document_id,
             chunk_id=chunk.id,

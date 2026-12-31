@@ -15,14 +15,20 @@ class Passage:
     text: str  # the chunk's text without what an earlier passage already says
 
 
-def assemble_passages(results: Sequence[RetrievedChunk]) -> list[Passage]:
-    """Keep the order (best first), but give the model nothing twice.
+def assemble_passages(
+    results: Sequence[RetrievedChunk], max_tokens: int
+) -> list[Passage]:
+    """Take the best results until max_tokens is reached, and repeat nothing.
 
     Neighbouring chunks of a document share some text on purpose. The model
     would only waste time reading it again.
     """
     passages: list[Passage] = []
+    tokens = 0
     for result in results:
+        tokens += result.chunk.token_count
+        if tokens > max_tokens:
+            break
         text = result.chunk.content
         for earlier in passages:
             other = earlier.source.chunk

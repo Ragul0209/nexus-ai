@@ -46,9 +46,14 @@ def upload_document(
     user_id: uuid.UUID,
     file_name: str,
     data: bytes,
+    folder: str = "",
 ) -> Document:
-    """Store a new document, or a new version if the name already exists."""
-    file_name = clean_file_name(file_name)
+    """Store a new document, or a new version if the name already exists.
+
+    With a folder, the name is "folder/file". It is only a label: the file on
+    disk is always stored under our own IDs.
+    """
+    file_name = join_folder(folder, clean_file_name(file_name))
     # The slow part comes first, so the lock below is held only briefly.
     processed = process_file(file_name, data)  # raises ExtractionError
     checksum = hashlib.sha256(data).hexdigest()
@@ -190,6 +195,16 @@ def clean_file_name(file_name: str) -> str:
     return name
 
 
+def join_folder(folder: str, file_name: str) -> str:
+    """Code projects have many files with one name, such as __init__.py."""
+    parts = [part.strip() for part in folder.replace("\\", "/").split("/")]
+    parts = [part for part in parts if part not in ("", ".")]
+    path = "/".join([*parts, file_name])
+    if ".." in parts or len(path) > 255 or not path.isprintable():
+        raise InvalidFileNameError
+    return path
+
+
 def _lock_workspace(db: Session, workspace_id: uuid.UUID) -> None:
     """Make changes to one workspace's documents take turns until commit."""
     found = db.scalar(
@@ -221,6 +236,7 @@ def _replace_chunks(
                 "page_number": chunk.page_number,
                 "start_line": chunk.start_line,
                 "end_line": chunk.end_line,
+                "symbol": chunk.symbol,
             }
             for index, chunk in enumerate(chunks)
         ],

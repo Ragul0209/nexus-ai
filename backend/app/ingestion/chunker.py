@@ -26,6 +26,7 @@ class TextChunk:
     page_number: int | None
     start_line: int | None
     end_line: int | None
+    symbol: str | None = None  # function, class or method; Python only
 
 
 def chunk_sections(sections: list[Section], *, keep_lines: bool) -> list[TextChunk]:

@@ -12,5 +12,6 @@ class ChunkResponse(BaseModel):
     page_number: int | None
     start_line: int | None
     end_line: int | None
+    symbol: str | None  # function, class or method; Python only
     token_count: int
     content: str

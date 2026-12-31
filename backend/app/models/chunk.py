@@ -33,3 +33,5 @@ class Chunk(Base):
     page_number: Mapped[int | None]  # PDF only
     start_line: Mapped[int | None]  # TXT, Markdown and Python only
     end_line: Mapped[int | None]
+    # Python only: "function", "Class" or "Class.method".
+    symbol: Mapped[str | None] = mapped_column(Text)

@@ -720,7 +720,9 @@ Phase 12: POST /api/v1/chat (app/services/chat_service.py) gives the top 3 reran
 
 Phase 13: app/retrieval/context.py removes text that passages repeat. The model returns word-for-word quotes, never locations; app/llm/citations.py searches for each quote in the passages and works out the file, page and exact lines. Quotes that are not found are dropped, and an answer without a found quote is replaced by "not enough information". A citation proves that the text exists, not that it supports the answer.
 
-Not started: Phase 14 (Python codebase intelligence) and everything after it. Conversations are not saved yet.
+Phase 14: app/code_intelligence/python_splitter.py uses ast to split Python files into functions, classes and methods (never running them), and falls back to the normal chunker. chunks.symbol (migration 0005) holds the name. Uploads take an optional folder, so files with the same name do not replace each other. /chat now takes passages up to 1,350 tokens (at most 10) instead of exactly 3. On 14 questions about this backend, that much text contained the complete function for 11 (hybrid order) or 9 (reranked), against 8 and 7 with the normal chunker. Adding file and function names to the searched text did not help, so it was left out. There is no analysis of calls or dependencies between functions.
+
+Not started: Phase 15 (debugging assistance) and everything after it. Conversations are not saved yet.
 
 Inspect the existing source files and verify functionality before proceeding.
 
