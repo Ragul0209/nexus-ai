@@ -1,5 +1,4 @@
-import { Button } from "../components/Button";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { LoadError } from "../components/LoadError";
 import { NewWorkspaceForm } from "../components/NewWorkspaceForm";
 import { WorkspaceCard } from "../components/WorkspaceCard";
 import { useWorkspaces } from "../hooks/useWorkspaces";
@@ -16,14 +15,7 @@ export function WorkspacesPage() {
       <div className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-label="Your workspaces">
           {isPending && <p className="text-muted">Loading…</p>}
-          {error && (
-            <div className="space-y-3">
-              <ErrorMessage error={error} />
-              <Button look="plain" onClick={() => refetch()}>
-                Try again
-              </Button>
-            </div>
-          )}
+          <LoadError error={error} onRetry={() => refetch()} />
           {workspaces?.length === 0 && (
             <p className="rounded-lg border border-dashed border-line p-6 text-muted">
               You have no workspace yet. Create one to start.

@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { useDeleteWorkspace } from "../hooks/useWorkspaces";
 import type { Workspace } from "../types/api";
 import { Button } from "./Button";
-import { ErrorMessage } from "./ErrorMessage";
+import { ConfirmDelete } from "./ConfirmDelete";
 
 export function WorkspaceCard({ workspace }: { workspace: Workspace }) {
   const [isAsking, setIsAsking] = useState(false);
@@ -16,7 +17,11 @@ export function WorkspaceCard({ workspace }: { workspace: Workspace }) {
     <li className="rounded-lg border border-line bg-panel p-4">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold wrap-anywhere">{workspace.name}</h2>
+          <h2 className="font-semibold wrap-anywhere">
+            <Link to={`/workspaces/${workspace.id}`} className="text-accent hover:underline">
+              {workspace.name}
+            </Link>
+          </h2>
           {workspace.description && (
             <p className="mt-1 text-sm wrap-anywhere whitespace-pre-line text-muted">
               {workspace.description}
@@ -35,33 +40,17 @@ export function WorkspaceCard({ workspace }: { workspace: Workspace }) {
         )}
       </div>
       {isAsking && (
-        <div className="mt-4 space-y-3 border-t border-line pt-4">
-          <p className="text-sm">
-            This deletes the workspace with all its documents and conversations. It cannot
-            be undone.
-          </p>
-          <ErrorMessage error={remove.error} />
-          <div className="flex gap-2">
-            <Button
-              look="danger"
-              disabled={remove.isPending}
-              onClick={() => remove.mutate(workspace.id)}
-            >
-              {remove.isPending ? "Deleting…" : "Delete workspace"}
-            </Button>
-            <Button
-              look="plain"
-              autoFocus
-              disabled={remove.isPending}
-              onClick={() => {
-                setIsAsking(false);
-                remove.reset();
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
+        <ConfirmDelete
+          warning="This deletes the workspace with all its documents and conversations. It cannot be undone."
+          label="Delete workspace"
+          isPending={remove.isPending}
+          error={remove.error}
+          onConfirm={() => remove.mutate(workspace.id)}
+          onCancel={() => {
+            setIsAsking(false);
+            remove.reset();
+          }}
+        />
       )}
     </li>
   );

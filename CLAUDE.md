@@ -738,7 +738,9 @@ Analyse schema: POST /api/v1/engineering/analyse-schema (app/services/schema_ser
 
 Phase 17, step 1: frontend/ has registration, login and workspaces (React, TypeScript, Vite, Tailwind, React Router 7, TanStack Query, Axios). React Router 8 needs a newer Node than the developer has. Pages use hooks, hooks use src/services, and only src/services/api.ts talks to Axios: it adds the token and ends the session on a 401. Vite passes /api on to port 8000, so the backend has no CORS rules. The token is in sessionStorage, so never insert text from documents or the model as HTML. Tests (npm test) replace only the network.
 
-Not built yet: Phase 17 step 2 (documents), step 3 (chat, search and history), step 4 (engineering tools, benchmark results, dashboard), and Phase 18.
+Phase 17, step 2: /workspaces/:id lists and uploads documents, and /workspaces/:id/documents/:id shows the chunks. useUploads sends files one after the other; services/files.ts leaves out useless files of a project folder. The list is loaded every 2 seconds only while something is being indexed. Tests share src/test-backend.tsx, a fake network; checked in Edge with the real backend.
+
+Not built yet: Phase 17 step 3 (chat, search and history), step 4 (engineering tools, benchmark results, dashboard), and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 

@@ -1,61 +1,33 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { MemoryRouter } from "react-router";
+import { screen, waitFor, within } from "@testing-library/react";
+import type userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
 
-import { App } from "./App";
-import { api, tokenStore } from "./services/api";
+import { tokenStore } from "./services/api";
+import { open, replies, requests, startFakeBackend } from "./test-backend";
 import type { Workspace } from "./types/api";
 
-// A small backend in memory. The real Axios settings and pages are tested.
-type Reply = [status: number, data?: unknown];
-let requests: { route: string; body: unknown; token: string | undefined }[];
 let workspaces: Workspace[];
-let replies: Record<string, (body: any, id: string) => Reply>;
 
 function workspace(name: string, description: string | null = null): Workspace {
   return { id: name, name, description, created_at: "2026-12-31T10:00:00Z" };
 }
 
 beforeEach(() => {
-  requests = [];
   workspaces = [workspace("Shop", "The online shop")];
-  replies = {
+  startFakeBackend({
     "POST /auth/login": () => [200, { access_token: "good" }],
     "POST /auth/register": () => [201, {}],
-    "GET /auth/me": () => [200, { username: "Ada" }],
     "GET /workspaces": () => [200, workspaces],
-    "POST /workspaces": (body) => {
+    "POST /workspaces": ({ body }) => {
       workspaces = [workspace(body.name, body.description), ...workspaces];
       return [201, workspaces[0]];
     },
-    "DELETE /workspaces/:id": (_, id) => {
+    "DELETE /workspaces/:id": ({ id }) => {
       workspaces = workspaces.filter((item) => item.id !== id);
       return [204];
     },
-  };
-  api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
-    const [, first, second] = config.url!.split("/");
-    const isItem = first === "workspaces" && second;
-    const route = `${config.method!.toUpperCase()} ${isItem ? "/workspaces/:id" : config.url}`;
-    const body = config.data?.startsWith?.("{") ? JSON.parse(config.data) : config.data;
-    requests.push({ route, body, token: config.headers.Authorization as string });
-    const [status, data] = replies[route]!(body, second ?? "");
-    const response = { status, data, statusText: "", headers: {}, config };
-    if (status < 400) return response;
-    throw new AxiosError("failed", undefined, config, null, response);
-  };
+  });
 });
-
-function open(path = "/") {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-  return userEvent.setup();
-}
 
 async function fillLogin(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Email"), "ada@example.com");

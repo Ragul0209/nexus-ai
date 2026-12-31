@@ -117,7 +117,9 @@ npm install     # only the first time, or after package.json changed
 npm run dev
 ```
 
-Then open http://localhost:5173. So far it has registration, login and workspaces.
+Then open http://localhost:5173. So far it has registration, login, workspaces and
+documents: upload files or a whole project folder, follow the indexing, read the
+pieces that search works with, reindex and delete.
 
 - `npm test` runs the tests, without a backend.
 - `npm run build` checks the types and makes the files for production in `dist/`.

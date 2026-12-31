@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createWorkspace,
   deleteWorkspace,
+  getWorkspace,
   listWorkspaces,
 } from "../services/workspaces";
 
@@ -28,4 +29,8 @@ export function useDeleteWorkspace() {
     // Also after an error: perhaps it was already deleted in another tab.
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
+}
+
+export function useWorkspace(id: string) {
+  return useQuery({ queryKey: [...KEY, id], queryFn: () => getWorkspace(id) });
 }

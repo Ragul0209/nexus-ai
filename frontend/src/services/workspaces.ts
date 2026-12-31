@@ -15,3 +15,7 @@ export async function createWorkspace(input: {
 export async function deleteWorkspace(id: string): Promise<void> {
   await api.delete(`/workspaces/${id}`);
 }
+
+export async function getWorkspace(id: string): Promise<Workspace> {
+  return (await api.get<Workspace>(`/workspaces/${id}`)).data;
+}
