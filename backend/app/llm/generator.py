@@ -41,6 +41,18 @@ class GeneratedExplanation(BaseModel):
     result: str
 
 
+class GeneratedTablePurpose(BaseModel):
+    name: str
+    purpose: str
+
+
+class GeneratedSchemaDescription(BaseModel):
+    """The form the model must fill in to describe a database."""
+
+    summary: str
+    tables: list[GeneratedTablePurpose]
+
+
 class GeneratedDiagnosis(BaseModel):
     """The form the model must fill in for an error."""
 

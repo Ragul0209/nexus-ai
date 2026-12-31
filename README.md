@@ -65,6 +65,7 @@ API documentation: http://localhost:8000/docs
 | `POST /api/v1/engineering/debug` | Investigate an error message or traceback using the workspace's files |
 | `GET /api/v1/documents/{id}/symbols` | The functions, classes and methods of a Python file |
 | `POST /api/v1/engineering/explain-code` | Explain one of them step by step, with line numbers |
+| `POST /api/v1/engineering/analyse-schema` | Find tables, relationships and possible problems in `CREATE TABLE` statements (PostgreSQL, MySQL, SQLite) |
 | `GET /api/v1/evaluation/results` | The newest benchmark results |
 
 `/chat` and `/engineering/debug` use [Ollama](https://ollama.com/download) by default, so your
@@ -90,6 +91,12 @@ Python's parser. The text is written by the language model and can be wrong; its
 numbers come from our own code. Used code is found through the imports, `self` and
 names in the same file, so this is not a complete dependency analysis. With Gemini,
 the code and the code it uses are sent to Google.
+
+The schema analysis finds everything with fixed rules in our own code; the language
+model only describes the tables. Set `describe` to `false` to skip it and get the
+result at once. The SQL is never executed or saved. For PostgreSQL, paste the output
+of `pg_dump --schema-only`, **without the data**. Statements that were not understood
+are listed in `ignored`. It is not an SQL checker: some small mistakes are accepted.
 
 Python files are split into functions, classes and methods, and search results
 and citations name them. The code is only read, never run. A file with a syntax

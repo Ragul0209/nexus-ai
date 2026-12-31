@@ -2,6 +2,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException, status
 
+from app.code_intelligence.schema_parser import InvalidSqlError
 from app.core.dependencies import (
     CurrentUser,
     DbSession,
@@ -12,7 +13,8 @@ from app.llm.generator import LanguageModelError
 from app.retrieval.vector_store import VectorStoreError
 from app.schemas.debug import DebugRequest, DebugResponse
 from app.schemas.explain import ExplainRequest, ExplainResponse
-from app.services import debug_service, explain_service
+from app.schemas.schema_analysis import SchemaRequest, SchemaResponse
+from app.services import debug_service, explain_service, schema_service
 
 logger = logging.getLogger(__name__)
 
@@ -70,3 +72,24 @@ def explain_code(
             status.HTTP_503_SERVICE_UNAVAILABLE, str(error)
         ) from None
     return ExplainResponse.from_explanation(explanation)
+
+
+@router.post("/analyse-schema", response_model=SchemaResponse)
+def analyse_schema(data: SchemaRequest, _: CurrentUser) -> SchemaResponse:
+    """Find tables, relationships and possible problems in CREATE TABLE statements.
+
+    The SQL is only read: nothing is executed, saved or sent to a database. With
+    "describe", the names of tables and columns go to the language model.
+    """
+    try:
+        analysis = schema_service.analyse(data.sql, data.dialect, data.describe)
+    except InvalidSqlError as error:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)
+        ) from None
+    except schema_service.NoTablesError:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "The text has no CREATE TABLE statement",
+        ) from None
+    return SchemaResponse.from_analysis(analysis)

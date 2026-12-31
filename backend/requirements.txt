@@ -16,6 +16,8 @@ sentence-transformers==6.3.0
 # transformers does not support tokenizers 1.x yet
 tokenizers==0.23.3
 numpy==2.6.0
+# Reads SQL for /engineering/analyse-schema
+sqlglot==30.41.0
 # Use the same version as the Qdrant image in docker-compose.yml
 qdrant-client==1.21.0
 # For Ollama

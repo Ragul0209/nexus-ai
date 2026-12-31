@@ -734,7 +734,9 @@ Search history: every successful /search is saved in retrieval_logs (migration 0
 
 Explain code: POST /api/v1/engineering/explain-code (app/services/explain_service.py) explains a function, class or method of an uploaded Python file; GET /api/v1/documents/{id}/symbols lists them. app/code_intelligence/outline.py reads the stored file with ast and follows imports, self and names of the same file to the code that is used; an unclear import is left out. This is not a complete dependency analysis. The model quotes lines, and our code finds their numbers. The text itself is not proven: with qwen3.5:4b, two of three real explanations contained a wrong claim at first (an invented reason, "many-to-many" instead of one-to-many). After the instructions forbade invented reasons, the same three had no wrong claim, but one step pointed to the wrong line.
 
-Not built yet: /engineering/analyse-schema, Phase 17 (React frontend) and Phase 18.
+Analyse schema: POST /api/v1/engineering/analyse-schema (app/services/schema_service.py). app/code_intelligence/schema_parser.py reads the SQL with sqlglot (PostgreSQL, MySQL, SQLite) and schema_checks.py finds relationships and problems with fixed rules. The language model only describes the tables; if it is off, the facts are still returned. Nothing is executed, saved or logged. Checked on a pg_dump of our own database: all 10 tables and 11 foreign keys were found.
+
+Not built yet: Phase 17 (React frontend) and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 
