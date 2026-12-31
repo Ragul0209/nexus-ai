@@ -30,7 +30,7 @@ export function startFakeBackend(newReplies: typeof replies) {
 async function answer(config: InternalAxiosRequestConfig) {
   const parts = config.url!.split("/"); // ["", "documents", "<id>", "chunks"]
   let id = "";
-  const hasId = parts.length > 2 && parts[1] !== "auth" && parts[2] !== "upload";
+  const hasId = parts.length > 2 && parts[1] !== "auth" && !["upload", "history"].includes(parts[2]!);
   if (hasId) [id, parts[2]] = [parts[2]!, ":id"];
   const data = config.data;
   const request: FakeRequest = {

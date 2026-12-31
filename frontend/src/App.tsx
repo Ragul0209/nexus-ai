@@ -4,12 +4,15 @@ import { useState } from "react";
 import { Route, Routes } from "react-router";
 
 import { ProtectedLayout } from "./components/ProtectedLayout";
+import { WorkspaceLayout } from "./components/WorkspaceLayout";
 import { AuthProvider } from "./context/AuthContext";
+import { ChatPage } from "./pages/ChatPage";
 import { DocumentPage } from "./pages/DocumentPage";
 import { DocumentsPage } from "./pages/DocumentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SearchPage } from "./pages/SearchPage";
 import { WorkspacesPage } from "./pages/WorkspacesPage";
 
 function createQueryClient() {
@@ -34,11 +37,12 @@ export function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route element={<ProtectedLayout />}>
             <Route path="/" element={<WorkspacesPage />} />
-            <Route path="/workspaces/:workspaceId" element={<DocumentsPage />} />
-            <Route
-              path="/workspaces/:workspaceId/documents/:documentId"
-              element={<DocumentPage />}
-            />
+            <Route path="/workspaces/:workspaceId" element={<WorkspaceLayout />}>
+              <Route index element={<DocumentsPage />} />
+              <Route path="documents/:documentId" element={<DocumentPage />} />
+              <Route path="chat/:conversationId?" element={<ChatPage />} />
+              <Route path="search" element={<SearchPage />} />
+            </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

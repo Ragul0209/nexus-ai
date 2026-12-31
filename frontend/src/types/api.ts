@@ -45,3 +45,63 @@ export interface Chunk {
   token_count: number;
   content: string;
 }
+
+export interface Citation {
+  number: number;
+  file_name: string;
+  page_number: number | null;
+  start_line: number | null;
+  end_line: number | null;
+  symbol: string | null;
+  quote: string;
+  document_id: string;
+  chunk_id: string;
+}
+
+export interface Conversation {
+  id: string;
+  workspace_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Message {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  answered: boolean | null; // answers only
+  standalone_question: string | null; // how a follow-up question was understood
+  citations: Citation[];
+  created_at: string;
+}
+
+export interface ConversationDetail extends Conversation {
+  messages: Message[]; // oldest first
+}
+
+export type SearchMethod = "dense" | "keyword" | "hybrid" | "reranked";
+
+export interface SearchResult {
+  score: number;
+  dense_rank: number | null;
+  keyword_rank: number | null;
+  hybrid_rank: number | null;
+  file_name: string;
+  page_number: number | null;
+  start_line: number | null;
+  end_line: number | null;
+  symbol: string | null;
+  content: string;
+  chunk_id: string;
+  document_id: string;
+}
+
+export interface SearchHistoryItem {
+  id: string;
+  question: string;
+  method: SearchMethod;
+  result_count: number;
+  latency_ms: number;
+  created_at: string;
+}

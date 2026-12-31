@@ -190,7 +190,7 @@ test("the pieces of a document are loaded in parts, as plain text", async () => 
 
   expect(await screen.findByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
   expect(document.querySelector("img")).toBeNull();
-  expect(screen.getByText("Order.total").closest("h2")).toHaveTextContent(
+  expect(screen.getByText("Order.total").closest("h3")).toHaveTextContent(
     "Piece 1 · lines 1–2",
   );
   expect(screen.getAllByRole("article")).toHaveLength(50);

@@ -117,9 +117,13 @@ npm install     # only the first time, or after package.json changed
 npm run dev
 ```
 
-Then open http://localhost:5173. So far it has registration, login, workspaces and
-documents: upload files or a whole project folder, follow the indexing, read the
-pieces that search works with, reindex and delete.
+Then open http://localhost:5173. So far it has registration, login, workspaces and:
+
+- Documents: upload files or a whole project folder, follow the indexing, read the
+  pieces that search works with, reindex and delete.
+- Chat: ask questions, continue saved conversations and click a source to see it in
+  its document. An answer takes about 40 seconds on a laptop CPU.
+- Search: compare the four search methods and repeat earlier searches.
 
 - `npm test` runs the tests, without a backend.
 - `npm run build` checks the types and makes the files for production in `dist/`.

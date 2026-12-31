@@ -740,7 +740,9 @@ Phase 17, step 1: frontend/ has registration, login and workspaces (React, TypeS
 
 Phase 17, step 2: /workspaces/:id lists and uploads documents, and /workspaces/:id/documents/:id shows the chunks. useUploads sends files one after the other; services/files.ts leaves out useless files of a project folder. The list is loaded every 2 seconds only while something is being indexed. Tests share src/test-backend.tsx, a fake network; checked in Edge with the real backend.
 
-Not built yet: Phase 17 step 3 (chat, search and history), step 4 (engineering tools, benchmark results, dashboard), and Phase 18.
+Phase 17, step 3: /workspaces/:id/chat and /workspaces/:id/search, with tabs from components/WorkspaceLayout.tsx. The search page compares the methods with one "reranked" request, because its results contain their positions in all four; it lists only the 20 best hybrid results. Searches are never repeated automatically, because each one is saved in the history. A source or result links to the document page with ?piece=<chunk id>, which marks that chunk or says that it no longer exists. Checked in Edge with the real backend and qwen3.5:4b: two answers, in 39 and 35 seconds.
+
+Not built yet: Phase 17 step 4 (engineering tools, benchmark results, dashboard), and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 
