@@ -1,0 +1,16 @@
+# Only these files may enter an image. So secrets (.env), uploaded files and
+# installed packages can never be copied into one by accident.
+*
+!backend/app
+!backend/alembic
+!backend/alembic.ini
+!backend/requirements.txt
+!evaluation/results
+!frontend/src
+!frontend/index.html
+!frontend/nginx.conf
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+**/__pycache__

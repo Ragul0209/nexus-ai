@@ -1,0 +1,87 @@
+# The complete application with one command, for a demo or another computer:
+#
+#   docker compose -f docker-compose.full.yml up -d --build
+#
+# Then open http://localhost:3000. It needs a file .env next to this one, see
+# .env.example. It has its own database and vectors, so it never touches the data
+# you work with during development. For development, use docker-compose.yml.
+name: nexus-ai-full
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      # The only door, and only for this computer.
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://nexus:${POSTGRES_PASSWORD:?Copy .env.example to .env and fill it in}@postgres:5432/nexus_ai
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Copy .env.example to .env and fill it in}
+      QDRANT_URL: http://qdrant:6333
+      STORAGE_DIR: /nexus/storage
+      # Ollama runs outside Docker, on your computer, where its model already is.
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    extra_hosts:
+      # Docker Desktop knows this name already. Linux needs this line.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - uploads:/nexus/storage
+      - models:/home/nexus/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/db-health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and fill it in}
+      POSTGRES_DB: nexus_ai
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nexus", "-d", "nexus_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+  qdrant:
+    # The same version as in docker-compose.yml.
+    image: qdrant/qdrant:v1.21.0
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  uploads:
+  models: # downloaded once, about 220 MB

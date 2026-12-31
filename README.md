@@ -3,12 +3,46 @@
 Enterprise Knowledge & Engineering Intelligence Platform: upload technical
 documents and source code, ask questions, and get answers with citations.
 
-**Status:** early development. The FastAPI backend, the PostgreSQL connection,
-registration, login, private workspaces, document upload, text extraction,
-chunking, background indexing in Qdrant and search by meaning,
-by keywords or both, and reranking work. Answers are written by a language model on this
-computer (Ollama) or by Google Gemini.
-See [NEXUS_AI_PROJECT_BLUEPRINT.md](NEXUS_AI_PROJECT_BLUEPRINT.md) for the plan.
+- **Search** by meaning (Qdrant), by words (BM25), both together, and with reranking.
+- **Chat** whose sources are checked: a quote that is not in the documents is removed, and
+  without evidence the answer is "not enough information".
+- **Engineering tools**: investigate errors, explain Python code, analyse database schemas.
+- **Measured quality**: a benchmark with 50 questions, see [below](#benchmark).
+- **Private by default**: workspaces are closed to other users, and the language model
+  runs on your own computer with Ollama. Google Gemini is optional.
+
+Built with Python, FastAPI, PostgreSQL, Qdrant, Sentence Transformers, React and TypeScript.
+
+| Read more | |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | The parts, diagrams, decisions, security and limits |
+| [Demonstration](docs/DEMO.md) | A way through the application in 10 minutes |
+| [Interview questions](docs/INTERVIEW.md) | 23 questions with answers |
+| [Blueprint](NEXUS_AI_PROJECT_BLUEPRINT.md) | The original plan |
+
+## Start everything with Docker
+
+The quickest way to try the application. It needs [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+and [Ollama](https://ollama.com/download) with its model (`ollama pull qwen3.5:4b`).
+
+```powershell
+Copy-Item .env.example .env      # first time only; then fill in both values in .env
+docker compose -f docker-compose.full.yml up -d --build
+```
+
+Then open http://localhost:3000. The first start takes several minutes, because Docker
+downloads and builds everything. The first upload downloads the search models (about 220 MB).
+
+```powershell
+docker compose -f docker-compose.full.yml logs -f backend   # what the backend is doing
+docker compose -f docker-compose.full.yml down              # stop; your data is kept
+```
+
+`down -v` also deletes the data. This setup has its own database, so accounts and documents
+from development are not in it. Only this computer can open it. Before putting it on
+the internet, read the limits in [Architecture](docs/ARCHITECTURE.md#limits).
+
+The rest of this page is about development, without Docker for our own code.
 
 ## Run the backend (Windows PowerShell)
 

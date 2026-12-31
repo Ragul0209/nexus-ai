@@ -744,7 +744,9 @@ Phase 17, step 3: /workspaces/:id/chat and /workspaces/:id/search, with tabs fro
 
 Phase 17, step 4: the tabs Debug and Explain in a workspace, and /schema and /benchmark in the header, because they are not about one workspace. components/ResultSection.tsx labels every result as found by our code or written by the language model; never mix the two. The tools are TanStack mutations, so they run only after a click and are not saved. The schema page shows the facts at once and asks the model only on request. The benchmark page draws the measured JSON results on a scale from 0 to 1. The dashboard is part of the home page and uses the new GET /api/v1/dashboard (app/services/dashboard_service.py): counts, 5 recent conversations and 8 recent uploads and searches. Checked in Edge with the real backend and qwen3.5:4b.
 
-Not built yet: Phase 18.
+Phase 18: docker-compose.full.yml starts the complete application at http://localhost:3000 (nginx, backend, PostgreSQL 18, Qdrant), with its own data and its own .env in the project folder; Ollama stays outside Docker. docker-compose.yml is still only Qdrant for development. .dockerignore is a list of what may enter an image, so a new top-level file must be added there. nginx sends a Content Security Policy: scripts only from our own server. tests/test_access.py takes all addresses from the app and fails if a new one is not listed there; tests/test_complete_workflow.py follows one user from registration to deletion with the real search models. docs/ has the architecture, a demonstration and interview questions.
+
+The main plan is finished. What comes next are the later ideas in section 13 of the blueprint, one at a time, after the developer chooses one.
 
 Inspect the existing source files and verify functionality before proceeding.
 
