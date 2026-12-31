@@ -12,6 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api.v1 import (
     auth,
     chat,
+    conversations,
     documents,
     engineering,
     evaluation,
@@ -48,6 +49,7 @@ app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
 app.include_router(search.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
+app.include_router(conversations.router, prefix="/api/v1")
 app.include_router(engineering.router, prefix="/api/v1")
 app.include_router(evaluation.router, prefix="/api/v1")
 

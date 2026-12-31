@@ -10,6 +10,8 @@ from app.schemas.search import Question, SearchResult
 class ChatRequest(BaseModel):
     workspace_id: uuid.UUID
     question: Question
+    # Empty: start a new conversation.
+    conversation_id: uuid.UUID | None = None
 
 
 class CitationResponse(BaseModel):
@@ -46,3 +48,6 @@ class ChatResponse(BaseModel):
     answer: str
     citations: list[CitationResponse]  # at least one if answered
     passages: list[SearchResult]  # everything the model read
+    conversation_id: uuid.UUID  # send it with the next question
+    # How a follow-up question was understood; None if it was not changed.
+    standalone_question: str | None

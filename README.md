@@ -58,7 +58,9 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
 | `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
-| `POST /api/v1/chat` | Answer a question from the documents, with checked citations |
+| `POST /api/v1/chat` | Answer a question from the documents, with checked citations, and save both. Send the returned `conversation_id` with the next question to continue |
+| `GET /api/v1/conversations?workspace_id=...` | List your conversations in a workspace, the last used first |
+| `GET`, `PATCH`, `DELETE /api/v1/conversations/{id}` | View one with its messages, change its title, or delete it |
 | `POST /api/v1/engineering/debug` | Investigate an error message or traceback using the workspace's files |
 | `GET /api/v1/evaluation/results` | The newest benchmark results |
 
@@ -73,6 +75,12 @@ With `LLM_PROVIDER=gemini` and a `GEMINI_API_KEY` in `.env`, they instead
 **send the question or error and the best passages (up to 10) to Google**. On Google's free tier
 people may read them, so never use private documents with it. The app never
 switches from Ollama to Gemini by itself.
+
+In a conversation, the model first rewrites a follow-up question such as "How long
+is it valid?" so that search can understand it. `standalone_question` shows the
+result. With Gemini, up to 3 earlier questions and answers are also sent to Google
+for this. Citations are saved as copies, so a conversation keeps its quotes after
+the document is deleted. Delete the conversation too if the text must be gone.
 
 Python files are split into functions, classes and methods, and search results
 and citations name them. The code is only read, never run. A file with a syntax

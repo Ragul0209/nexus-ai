@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import InvalidTokenError, read_access_token
 from app.db.session import get_db
-from app.models import Document, User, Workspace
-from app.services import document_service, workspace_service
+from app.models import Conversation, Document, User, Workspace
+from app.services import conversation_service, document_service, workspace_service
 
 # Reads "Authorization: Bearer <token>"; answers 401 if it is missing.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -72,3 +72,20 @@ def get_owned_document(
 
 
 OwnedDocument = Annotated[Document, Depends(get_owned_document)]
+
+
+def get_owned_conversation(
+    conversation_id: uuid.UUID, current_user: CurrentUser, db: DbSession
+) -> Conversation:
+    """Like get_owned_workspace: 404 for both "not yours" and "missing"."""
+    conversation = conversation_service.get_owned_conversation(
+        db, current_user.id, conversation_id
+    )
+    if conversation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found"
+        )
+    return conversation
+
+
+OwnedConversation = Annotated[Conversation, Depends(get_owned_conversation)]

@@ -17,6 +17,12 @@ class GeneratedAnswer(BaseModel):
     answer: str
 
 
+class GeneratedQuestion(BaseModel):
+    """A follow-up question that can be understood on its own."""
+
+    question: str
+
+
 class GeneratedCause(BaseModel):
     quotes: list[str]
     cause: str

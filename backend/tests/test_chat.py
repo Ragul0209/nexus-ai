@@ -93,11 +93,13 @@ def test_the_model_is_not_asked_when_nothing_is_found(
     api, alice, workspace_id, fake_model
 ):
     body = chat(api, alice, workspace_id).json()
+    assert body.pop("conversation_id")
     assert body == {
         "answered": False,
         "answer": chat_service.NOT_ENOUGH_INFORMATION,
         "citations": [],
         "passages": [],
+        "standalone_question": None,
     }
     assert fake_model.prompts == []
 

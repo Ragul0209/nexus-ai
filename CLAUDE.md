@@ -726,7 +726,11 @@ Phase 15: POST /api/v1/engineering/debug (app/services/debug_service.py). app/co
 
 Phase 16: app/evaluation measures the search methods and the answers with the 50 questions in evaluation/benchmark.json (run `python -m app.evaluation.runner`, see README). Questions store the text that proves the answer, not chunk IDs, and the searched files come from a fixed commit. Results are JSON files in evaluation/results instead of the blueprint's evaluations table, and GET /api/v1/evaluation/results shows them; there is no endpoint to start a run. On 44 questions, recall@5 was 0.57 dense, 0.53 keyword, 0.59 hybrid and 0.72 reranked; reranking was better than hybrid on 13, equal on 26 and worse on 5, and takes 1 second instead of 0.04. So /search keeps hybrid as default and /chat keeps reranked. With qwen3.5:4b, 10 of 12 answerable questions were answered and 3 of 3 unanswerable ones refused. Do not change the benchmark to make results look better.
 
-Not started: Phase 17 (React frontend) and everything after it. Conversations are not saved yet.
+Saved conversations (after Phase 16, before the frontend): app/services/conversation_service.py and the tables conversations and messages (migration 0006). /chat saves the question and answer together, only after success, and returns conversation_id. Follow-up questions are first rewritten by the language model, using the last 3 turns; the answer still comes only from the passages. Citations are stored as copies, because chunks disappear when a document changes. Any route for a single conversation must use the OwnedConversation dependency. /engineering/debug is not saved.
+
+On 2026-12-31 the developer decided to build the complete application, not only the MVP.
+
+Not built yet: search history (retrieval_logs), /engineering/explain-code, /engineering/analyse-schema, Phase 17 (React frontend) and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 
