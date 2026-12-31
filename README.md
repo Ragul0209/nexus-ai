@@ -58,6 +58,7 @@ API documentation: http://localhost:8000/docs
 | `GET /api/v1/documents/{id}/chunks` | The searchable pieces of a document |
 | `POST /api/v1/documents/{id}/reindex` | Index a document again, for example after it failed |
 | `POST /api/v1/search` | Find passages. `method` is `hybrid` (default), `dense` (by meaning), `keyword`, or `reranked` (hybrid plus a slower second model) |
+| `GET`, `DELETE /api/v1/search/history?workspace_id=...` | List your searches in a workspace, newest first, or clear them |
 | `POST /api/v1/chat` | Answer a question from the documents, with checked citations, and save both. Send the returned `conversation_id` with the next question to continue |
 | `GET /api/v1/conversations?workspace_id=...` | List your conversations in a workspace, the last used first |
 | `GET`, `PATCH`, `DELETE /api/v1/conversations/{id}` | View one with its messages, change its title, or delete it |

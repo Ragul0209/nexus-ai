@@ -1,9 +1,11 @@
 import uuid
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Self
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.models import RetrievalLog
 from app.retrieval.results import RetrievedChunk
 
 Question = Annotated[
@@ -59,3 +61,23 @@ class SearchResult(BaseModel):
 
 class SearchResponse(BaseModel):
     results: list[SearchResult]  # best first
+
+
+class SearchHistoryItem(BaseModel):
+    id: uuid.UUID
+    question: str
+    method: SearchMethod
+    result_count: int
+    latency_ms: float  # of the search alone
+    created_at: datetime
+
+    @classmethod
+    def from_log(cls, log: RetrievalLog) -> Self:
+        return cls(
+            id=log.id,
+            question=log.query,
+            method=log.retrieval_method,
+            result_count=len(log.retrieved_chunk_ids),
+            latency_ms=log.latency_ms,
+            created_at=log.created_at,
+        )

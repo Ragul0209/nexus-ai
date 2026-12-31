@@ -708,7 +708,7 @@ Phase 7A: Qdrant runs in Docker (docker-compose.yml). app/retrieval/vector_store
 
 Phase 7B: app/services/indexing_service.py runs one background thread that indexes uploads. The status of document_versions is its to-do list, and the vector_deletions table (migration 0004) lists vectors to delete. POST /api/v1/documents/{id}/reindex tries again. Vectors can outlive their chunks for a moment, so search must look up its results in PostgreSQL. Run only one server process.
 
-Phase 8: POST /api/v1/search finds the chunks closest in meaning to a question (app/retrieval/dense.py). Qdrant ranks them; PostgreSQL supplies the text and checks the workspace again. There is no minimum score yet, and searches are not logged yet.
+Phase 8: POST /api/v1/search finds the chunks closest in meaning to a question (app/retrieval/dense.py). Qdrant ranks them; PostgreSQL supplies the text and checks the workspace again. There is no minimum score yet, and searches are logged since the search history was built.
 
 Phase 9: keyword search with our own BM25 (app/retrieval/bm25.py). app/retrieval/keyword.py keeps the word index of the 8 most recently searched workspaces in memory and rebuilds one when its document versions change. /search takes "method": "dense" or "keyword". Every method must finish with load_results (app/retrieval/results.py), which checks the workspace.
 
@@ -730,7 +730,9 @@ Saved conversations (after Phase 16, before the frontend): app/services/conversa
 
 On 2026-12-31 the developer decided to build the complete application, not only the MVP.
 
-Not built yet: search history (retrieval_logs), /engineering/explain-code, /engineering/analyse-schema, Phase 17 (React frontend) and Phase 18.
+Search history: every successful /search is saved in retrieval_logs (migration 0007, app/services/search_history_service.py) with its method, chunk IDs and time. GET and DELETE /api/v1/search/history list and clear it. If saving fails, the search still succeeds. Chat retrieval is not logged. The chunk IDs may no longer exist.
+
+Not built yet: /engineering/explain-code, /engineering/analyse-schema, Phase 17 (React frontend) and Phase 18.
 
 Inspect the existing source files and verify functionality before proceeding.
 
